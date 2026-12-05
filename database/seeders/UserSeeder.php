@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $admin = $this->make('admin', 'Administrator', null, Role::Admin);
-        $this->make('081100000001', 'Budi Korkab', $admin, Role::Korkab);
+        $this->make('081100000001', Role::Korkab->label(), $admin, Role::Korkab);
     }
 
     private function make(string $username, string $name, ?User $parent, Role $role): User
