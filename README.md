@@ -1,0 +1,49 @@
+# Koncone Dede — Pendataan Tim Pemenangan
+
+Aplikasi pendataan pendukung berjenjang tingkat kabupaten (Kabupaten > Kecamatan > Desa > RT/TPS).
+Laravel 12 · Blade + Tailwind · spatie/laravel-permission · maatwebsite/excel · Pest.
+
+## Menjalankan
+
+```bash
+composer install
+npm install && npm run build
+cp .env.example .env   # atur DB_* ke MySQL
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+Tes: `php artisan test`
+
+## Akun contoh (seeder)
+
+Password semua akun: `password`
+
+| Role    | Username           | Wilayah                              |
+|---------|--------------------|--------------------------------------|
+| admin   | `admin`            | Semua                                |
+| korkab  | `081100000001`     | Kabupaten Pemalang                   |
+
+Wilayah awal mencakup 14 kecamatan Kabupaten Pemalang beserta 223 desa/kelurahan (212 desa dan 11 kelurahan), termasuk Sodong Basari di Kecamatan Belik. Pilihan desa otomatis mengikuti kecamatan. Admin tetap dapat menambahkan/mengubah wilayah melalui **Master Wilayah > Desa/Kelurahan**. RT/TPS diisi melalui admin sesuai kebutuhan; seeder tidak membuat RT/TPS contoh. Seluruh role tersedia sejak awal.
+
+Daftar nama mengacu pada [Peta Desa Puspindes Pemalang](https://puspindes.pemalangkab.go.id/peta-desa-kabupaten-pemalang/), diperbarui dengan [daftar 13 desa Kecamatan Belik](https://belik.pemalangkab.go.id/potensi-wilayah/) dan dicocokkan dengan [jumlah 212 desa dan 11 kelurahan dari Pemkab Pemalang](https://pemalangkab.go.id/2026/11/pilkades-serentak-di-pemalang-berjalan-aman-dan-lancar). Verifikasi: 6 Desember 2026. Jalankan `php artisan db:seed --class=WilayahSeeder` untuk melengkapi database yang sudah ada, tanpa menghapus data manual atau membuat duplikat pada pasangan kecamatan/nama yang sama.
+Data anggota awal kosong; seeder standar tidak membuat anggota dummy. Role anggota tetap tersedia untuk pendaftaran anggota baru.
+Foto anggota bersifat opsional dan bisa diunggah saat tambah/ubah anggota (JPG, PNG, WebP; maksimal 2 MB). Foto disimpan di penyimpanan privat dan hanya dapat diakses oleh akun yang berhak melihat anggota tersebut.
+**Ganti/hapus akun contoh sebelum dipakai sungguhan.**
+
+## Struktur kode
+
+- `app/Enums/Role.php` — daftar role, jenjang, role yang boleh dibuat.
+- `app/Models/*` — scope `visibleTo(User)` di `User` & `Anggota` (data sesuai wilayah).
+- `app/Policies/*` — hak edit/hapus anggota & kelola akun.
+- `app/Actions/*` — logika bisnis (buat anggota + akun otomatis, buat koordinator, reset password, import wilayah).
+- `app/Services/WilayahScope.php` — cakupan wilayah user (dropdown berjenjang & validasi).
+- `app/Services/DashboardService.php` — kartu, rekap drill-down, ranking.
+- `app/Services/ActivityLogger.php` — pencatatan ke `activity_logs`.
+- `app/Exports/AnggotaExport.php` — export `FromQuery` (dibaca per chunk).
+
+## Hak export
+
+Export Excel memakai permission `export anggota` (default: admin & korkab).
+Bisa diberikan ke user lain: `$user->givePermissionTo('export anggota')`.

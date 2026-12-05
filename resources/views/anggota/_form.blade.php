@@ -1,0 +1,38 @@
+{{-- Variabel: $anggota, $isKorte, $wilayahKorte, $kecamatans --}}
+<div class="space-y-4">
+    <x-field label="NIK" name="nik" :value="$anggota->nik" inputmode="numeric" pattern="\d{16}" maxlength="16" autocomplete="off" required
+             hint="16 digit angka sesuai KTP." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 16)" />
+    <x-field label="Nama lengkap" name="nama" :value="$anggota->nama" autocomplete="off" autocapitalize="words" required />
+    <div x-data="{ preview: null, destroy() { if (this.preview) URL.revokeObjectURL(this.preview) } }">
+        <label for="foto" class="mb-1.5 block text-sm font-semibold text-gray-700">Foto anggota <span class="font-normal text-gray-500">(opsional)</span></label>
+        <div class="mb-3">
+            <template x-if="preview">
+                <img :src="preview" alt="Pratinjau foto anggota" class="h-32 w-32 rounded-xl object-cover ring-1 ring-gray-200">
+            </template>
+            @if ($anggota->foto_path)
+                <img x-show="!preview" src="{{ route('anggota.foto', $anggota) }}" alt="Foto {{ $anggota->nama }}" class="h-32 w-32 rounded-xl object-cover ring-1 ring-gray-200">
+            @endif
+        </div>
+        <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-hint{{ $errors->has('foto') ? ' foto-error' : '' }}" @error('foto') aria-invalid="true" @enderror
+               @change="if (preview) URL.revokeObjectURL(preview); preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+               class="block w-full min-w-0 rounded-xl border border-gray-300 bg-white p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:font-semibold file:text-gray-700 focus:border-red-500 focus:ring-red-500">
+        <p id="foto-hint" class="mt-1 text-xs text-gray-500">JPG, PNG, atau WebP, maksimal 2 MB. {{ $anggota->foto_path ? 'Pilih foto baru untuk mengganti foto lama.' : 'Pilih foto dari galeri atau kamera perangkat.' }}</p>
+        @error('foto')<p id="foto-error" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+    </div>
+    <x-field type="textarea" label="Alamat" name="alamat" :value="$anggota->alamat" required />
+    <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" :value="$anggota->no_hp" inputmode="numeric" maxlength="13" autocomplete="off"
+             hint="Format 08xxxxxxxxxx. Dipakai untuk kirim akun via WhatsApp." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
+
+    <div>
+        <p class="mb-1.5 text-sm font-semibold text-gray-700">Wilayah <span class="text-red-600">*</span></p>
+        @if ($isKorte)
+            <div class="flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-700">
+                <x-icon name="map" class="h-5 w-5 shrink-0 text-gray-400" />
+                {{ $wilayahKorte }}
+            </div>
+            <p class="mt-1 text-xs text-gray-500">Otomatis sesuai wilayah akun Anda.</p>
+        @else
+            <x-wilayah-select :kecamatans="$kecamatans" :selected="$anggota->only(['kecamatan_id', 'desa_id', 'rt_id'])" required />
+        @endif
+    </div>
+</div>
