@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\KecamatanController;
 use App\Http\Controllers\Admin\RtController;
 use App\Http\Controllers\Admin\WilayahImportController;
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\AkunFotoController;
 use App\Http\Controllers\AkunPasswordResetController;
 use App\Http\Controllers\AkunStatusController;
 use App\Http\Controllers\AnggotaController;
@@ -37,6 +38,8 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::resource('anggota', AnggotaController::class)->parameters(['anggota' => 'anggota']);
 
     // Kelola akun
+    Route::get('akun/{akun}/foto', [AkunFotoController::class, 'show'])->name('akun.foto');
+    Route::patch('foto-profil', [AkunFotoController::class, 'update'])->name('foto-profil.update');
     Route::resource('akun', AkunController::class)->except('destroy');
     Route::patch('akun/{akun}/status', AkunStatusController::class)->name('akun.status');
     Route::post('akun/{akun}/reset-password', AkunPasswordResetController::class)->name('akun.reset-password');

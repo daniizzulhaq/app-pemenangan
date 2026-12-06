@@ -3,6 +3,11 @@
 
     <div class="grid gap-4 lg:grid-cols-3">
         <x-card title="Informasi Akun" class="lg:col-span-2">
+            @if ($akun->foto_path)
+                <a href="{{ route('akun.foto', $akun) }}" target="_blank" rel="noopener" class="mb-5 inline-block" aria-label="Lihat foto {{ $akun->name }} ukuran penuh">
+                    <img src="{{ route('akun.foto', $akun) }}" alt="Foto {{ $akun->name }}" class="h-40 w-32 rounded-2xl bg-gray-50 object-contain ring-1 ring-gray-200">
+                </a>
+            @endif
             <dl class="grid gap-4 sm:grid-cols-2">
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Username</dt><dd class="mt-1 font-mono text-lg">{{ $akun->username }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Nomor HP</dt><dd class="mt-1">{{ $akun->no_hp ?: '-' }}</dd></div>

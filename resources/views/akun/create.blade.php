@@ -8,7 +8,7 @@
 
     <div class="max-w-2xl">
         <x-card>
-            <form method="POST" action="{{ route('akun.store') }}" class="space-y-4" x-data="{ loading: false, role: @js($defaultRole), levels: @js($levels) }" @submit="loading = true">
+            <form method="POST" action="{{ route('akun.store') }}" enctype="multipart/form-data" class="space-y-4" x-data="{ loading: false, role: @js($defaultRole), levels: @js($levels) }" @submit="loading = true">
                 @csrf
                 @if (count($roles) === 1)
                     <input type="hidden" name="role" value="{{ $roles[0]->value }}">
@@ -25,6 +25,7 @@
                 @endif
 
                 <x-field label="Nama lengkap" name="name" required autocapitalize="words" />
+                <x-foto-akun nama="koordinator" />
                 <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" inputmode="numeric" maxlength="13" required
                          hint="Format 08xxxxxxxxxx. Menjadi username untuk login." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
 

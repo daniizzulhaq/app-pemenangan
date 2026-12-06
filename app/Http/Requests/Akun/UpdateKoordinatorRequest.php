@@ -24,13 +24,14 @@ class UpdateKoordinatorRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'no_hp' => ['required', 'regex:/^08\d{8,11}$/', Rule::unique('users', 'username')->ignore($this->route('akun'))],
         ];
     }
 
     public function attributes(): array
     {
-        return ['name' => 'nama', 'no_hp' => 'nomor HP'];
+        return ['name' => 'nama', 'no_hp' => 'nomor HP', 'foto' => 'foto koordinator'];
     }
 
     public function messages(): array

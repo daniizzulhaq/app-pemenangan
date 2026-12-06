@@ -1,9 +1,20 @@
 <x-app-layout title="Dashboard">
     <x-page-header title="Dashboard" :subtitle="'Halo, '.auth()->user()->name" />
 
+    <form method="POST" action="{{ route('foto-profil.update') }}" enctype="multipart/form-data"
+          class="mb-5 max-w-2xl rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:p-5"
+          x-data="{ loading: false, dipilih: false }" @foto-dipilih="dipilih = $event.detail.dipilih" @submit="loading = true">
+        @csrf
+        @method('PATCH')
+        <x-foto-akun :url="auth()->user()->foto_path ? route('akun.foto', auth()->user()) : null" :nama="auth()->user()->name" required />
+        <div x-show="dipilih" x-cloak class="mt-4">
+            <x-submit-button>Simpan Foto</x-submit-button>
+        </div>
+    </form>
+
     {{-- Breadcrumb drill-down --}}
     @if (count($breadcrumbs) > 0)
-        <nav class="-mt-2 mb-4 flex flex-wrap items-center gap-1 text-sm" aria-label="Wilayah">
+        <nav class="mb-4 flex flex-wrap items-center gap-1 text-sm" aria-label="Wilayah">
             @foreach ($breadcrumbs as $crumb)
                 @if (! $loop->first)<x-icon name="chevron-right" class="h-4 w-4 text-gray-400" />@endif
                 @if ($loop->last)

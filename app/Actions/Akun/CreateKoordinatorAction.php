@@ -4,20 +4,22 @@ namespace App\Actions\Akun;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Services\AccountPhotoService;
 use App\Services\ActivityLogger;
 use App\Services\WilayahScope;
 use App\Support\PasswordGenerator;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 
 class CreateKoordinatorAction
 {
     public function __construct(
         private readonly WilayahScope $wilayah,
         private readonly ActivityLogger $logger,
+        private readonly AccountPhotoService $photos,
     ) {}
 
     /**
-     * @param  array{name: string, no_hp: string, role: string, kecamatan_id?: ?int, desa_id?: ?int, rt_id?: ?int}  $data
+     * @param  array{name: string, no_hp: string, role: string, kecamatan_id?: ?int, desa_id?: ?int, rt_id?: ?int, foto?: ?UploadedFile}  $data
      * @return array{user: User, password: string}
      */
     public function execute(User $actor, array $data): array
@@ -32,12 +34,13 @@ class CreateKoordinatorAction
             default => ['kecamatan_id' => null, 'desa_id' => null, 'rt_id' => null],
         };
 
-        $user = DB::transaction(function () use ($actor, $data, $role, $password, $lokasi) {
+        $user = $this->photos->persist($data['foto'] ?? null, null, function (?string $path) use ($actor, $data, $role, $password, $lokasi) {
             $user = User::create([
                 'name' => $data['name'],
                 'username' => $data['no_hp'],
                 'no_hp' => $data['no_hp'],
                 'password' => $password,
+                'foto_path' => $path,
                 'parent_id' => $actor->id,
                 'must_change_password' => true,
                 'is_active' => true,
