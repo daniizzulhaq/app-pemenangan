@@ -3,11 +3,16 @@
 
     <div class="grid gap-4 lg:grid-cols-3">
         <x-card class="lg:col-span-2">
-            <div class="mb-4 flex items-center gap-3">
+            <div class="mb-5 flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
                 @if ($anggota->foto_path)
-                    <img src="{{ route('anggota.foto', $anggota) }}" alt="Foto {{ $anggota->nama }}" class="h-16 w-16 rounded-full object-cover">
+                    <a href="{{ route('anggota.foto', $anggota) }}" target="_blank" rel="noopener" class="block shrink-0" aria-label="Lihat foto {{ $anggota->nama }} ukuran penuh">
+                        <img src="{{ route('anggota.foto', $anggota) }}" alt="Foto {{ $anggota->nama }}" class="h-40 w-32 rounded-2xl bg-gray-50 object-contain ring-1 ring-gray-200">
+                    </a>
                 @else
-                    <span class="grid h-12 w-12 place-items-center rounded-full bg-red-100 text-lg font-bold text-red-700">{{ mb_substr($anggota->nama, 0, 1) }}</span>
+                    <div class="flex shrink-0 flex-col items-center gap-2">
+                        <span aria-hidden="true" class="grid h-40 w-32 place-items-center rounded-2xl bg-red-50 text-4xl font-bold text-red-700">{{ mb_substr($anggota->nama, 0, 1) }}</span>
+                        <span class="text-xs text-gray-500">Belum ada foto</span>
+                    </div>
                 @endif
                 <div>
                     <p class="text-lg font-bold">{{ $anggota->nama }}</p>

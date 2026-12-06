@@ -93,9 +93,14 @@
                 @foreach ($terbaru as $a)
                     <li>
                         <a href="{{ route('anggota.show', $a) }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 sm:px-5">
-                            <div class="min-w-0">
+                            @if ($a->foto_path)
+                                <img src="{{ route('anggota.foto', $a) }}" alt="Foto {{ $a->nama }}" loading="lazy" class="h-14 w-14 shrink-0 rounded-xl bg-gray-50 object-cover ring-1 ring-gray-200">
+                            @else
+                                <span aria-hidden="true" class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-red-50 text-xl font-bold text-red-700">{{ mb_substr($a->nama, 0, 1) }}</span>
+                            @endif
+                            <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-semibold">{{ $a->nama }}</p>
-                                <p class="text-xs text-gray-500">{{ $a->desa?->nama }} · {{ $a->rt?->nama }}</p>
+                                <p class="truncate text-xs text-gray-500">{{ $a->desa?->nama }} · {{ $a->rt?->nama }}</p>
                             </div>
                             <span class="shrink-0 text-xs text-gray-400">{{ $a->created_at->diffForHumans() }}</span>
                         </a>
