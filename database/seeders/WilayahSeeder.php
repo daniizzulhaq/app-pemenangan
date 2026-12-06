@@ -3,11 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Kecamatan;
+use App\Models\Rt;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class WilayahSeeder extends Seeder
 {
+    public const JUMLAH_RT_TPS = 50;
+
     /**
      * 212 desa dan 11 kelurahan Kabupaten Pemalang.
      * Sumber daftar: https://puspindes.pemalangkab.go.id/peta-desa-kabupaten-pemalang/
@@ -91,7 +94,20 @@ class WilayahSeeder extends Seeder
                 $kec = Kecamatan::firstOrCreate(['nama' => $kecamatan]);
 
                 foreach ($desas as $desa) {
-                    $kec->desas()->firstOrCreate(['nama' => $desa]);
+                    $d = $kec->desas()->firstOrCreate(['nama' => $desa]);
+                    $now = now();
+                    $rts = [];
+
+                    for ($nomor = 1; $nomor <= self::JUMLAH_RT_TPS; $nomor++) {
+                        $rts[] = [
+                            'desa_id' => $d->id,
+                            'nama' => sprintf('RT/TPS %02d', $nomor),
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ];
+                    }
+
+                    Rt::insertOrIgnore($rts);
                 }
             }
         });

@@ -24,7 +24,8 @@ it('menyiapkan kecamatan dan desa Pemalang serta akun awal tanpa anggota dummy',
         ->and(User::role(Role::Anggota->value)->count())->toBe(0)
         ->and(Kecamatan::count())->toBe(14)
         ->and(Desa::count())->toBe(223)
-        ->and(Rt::count())->toBe(0)
+        ->and(Rt::count())->toBe(11150)
+        ->and(Desa::has('rts', '=', 50)->count())->toBe(223)
         ->and(User::count())->toBe(2)
         ->and(PermissionRole::count())->toBe(6);
 
@@ -79,5 +80,26 @@ it('melengkapi wilayah tanpa mengganti ID desa atau menghapus data manual', func
     expect($belik->desas()->where('nama', 'Sikasur')->sole()->id)->toBe($sikasur->id)
         ->and($rt->fresh()->desa_id)->toBe($sikasur->id)
         ->and($tambahan->fresh()->nama)->toBe('Desa Tambahan Admin')
+        ->and($sikasur->rts()->count())->toBe(51)
         ->and(Desa::count())->toBe(224);
+});
+
+it('menampilkan RT TPS 01 sampai 50 hanya untuk desa yang dipilih', function () {
+    $this->seed(WilayahSeeder::class);
+    $admin = akun(Role::Admin);
+    $sikasur = Desa::where('nama', 'Sikasur')->sole();
+    $gombong = Desa::where('nama', 'Gombong')->sole();
+
+    $response = $this->actingAs($admin)
+        ->getJson(route('opsi-wilayah.rt', ['desa_id' => $sikasur->id]))
+        ->assertOk()->assertJsonCount(50)
+        ->assertJsonPath('0.nama', 'RT/TPS 01')
+        ->assertJsonPath('49.nama', 'RT/TPS 50');
+
+    expect(collect($response->json())->pluck('id')->intersect($gombong->rts()->pluck('id')))->toBeEmpty();
+
+    $kordes = akun(Role::Kordes, $sikasur);
+    $this->actingAs($kordes)
+        ->getJson(route('opsi-wilayah.rt', ['desa_id' => $gombong->id]))
+        ->assertOk()->assertExactJson([]);
 });

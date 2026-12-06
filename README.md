@@ -25,7 +25,7 @@ Password semua akun: `password`
 | admin   | `admin`            | Semua                                |
 | korkab  | `081100000001`     | Kabupaten Pemalang                   |
 
-Wilayah awal mencakup 14 kecamatan Kabupaten Pemalang beserta 223 desa/kelurahan (212 desa dan 11 kelurahan), termasuk Sodong Basari di Kecamatan Belik. Pilihan desa otomatis mengikuti kecamatan. Admin tetap dapat menambahkan/mengubah wilayah melalui **Master Wilayah > Desa/Kelurahan**. RT/TPS diisi melalui admin sesuai kebutuhan; seeder tidak membuat RT/TPS contoh. Seluruh role tersedia sejak awal.
+Wilayah awal mencakup 14 kecamatan Kabupaten Pemalang beserta 223 desa/kelurahan (212 desa dan 11 kelurahan), termasuk Sodong Basari di Kecamatan Belik. Pilihan desa otomatis mengikuti kecamatan. Setiap desa/kelurahan dilengkapi pilihan **RT/TPS 01–50** (total 11.150 pilihan) untuk penempatan akun Korte dan anggota. Admin dapat menambahkan/mengubah desa/kelurahan serta RT/TPS melalui **Master Wilayah**. Seluruh role tersedia sejak awal.
 
 Daftar nama mengacu pada [Peta Desa Puspindes Pemalang](https://puspindes.pemalangkab.go.id/peta-desa-kabupaten-pemalang/), diperbarui dengan [daftar 13 desa Kecamatan Belik](https://belik.pemalangkab.go.id/potensi-wilayah/) dan dicocokkan dengan [jumlah 212 desa dan 11 kelurahan dari Pemkab Pemalang](https://pemalangkab.go.id/2026/11/pilkades-serentak-di-pemalang-berjalan-aman-dan-lancar). Verifikasi: 6 Desember 2026. Jalankan `php artisan db:seed --class=WilayahSeeder` untuk melengkapi database yang sudah ada, tanpa menghapus data manual atau membuat duplikat pada pasangan kecamatan/nama yang sama.
 Data anggota awal kosong; seeder standar tidak membuat anggota dummy. Role anggota tetap tersedia untuk pendaftaran anggota baru.
