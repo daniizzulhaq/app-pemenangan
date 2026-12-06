@@ -18,7 +18,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 /**
  * Export anggota sesuai filter & cakupan wilayah user.
  * FromQuery membaca data per chunk (config excel.exports.chunk_size), tidak dimuat semua ke memori.
- * StringValueBinder menjaga NIK & no HP tetap teks (tidak jadi angka ilmiah).
+ * StringValueBinder menjaga NIK, no HP, dan nomor rekening tetap teks.
  */
 class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStyles
 {
@@ -44,7 +44,7 @@ class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSi
 
     public function headings(): array
     {
-        return ['No', 'NIK', 'Nama', 'Alamat', 'No HP', 'Kecamatan', 'Desa', 'RT/TPS', 'Diinput Oleh', 'Tanggal Input'];
+        return ['No', 'NIK', 'Nama', 'Alamat', 'No HP', 'No Rekening', 'Kecamatan', 'Desa', 'RT/TPS', 'Diinput Oleh', 'Tanggal Input'];
     }
 
     /** @param Anggota $row */
@@ -56,6 +56,7 @@ class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSi
             $row->nama,
             $row->alamat,
             $row->no_hp,
+            $row->no_rekening,
             $row->kecamatan?->nama,
             $row->desa?->nama,
             $row->rt?->nama,

@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\Role;
+use App\Exports\AnggotaExport;
 use App\Models\Anggota;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Maatwebsite\Excel\Excel as ExcelType;
+use Maatwebsite\Excel\Facades\Excel;
 
 beforeEach(function () {
     $this->w = wilayah();
@@ -20,6 +23,56 @@ function dataAnggota(array $override = []): array
         'no_hp' => '081234567890',
     ], $override);
 }
+
+describe('nomor rekening opsional', function () {
+    it('boleh menyimpan anggota ketika nomor rekening dikosongkan', function ($rekening) {
+        $this->actingAs($this->korte)
+            ->post(route('anggota.store'), dataAnggota(['no_rekening' => $rekening]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('kredensial'));
+
+        expect(Anggota::firstOrFail()->no_rekening)->toBeNull();
+    })->with([null, '', '   ']);
+
+    it('menjaga nol di depan nomor rekening dan dapat mengubah atau mengosongkannya', function () {
+        $this->actingAs($this->korte)
+            ->post(route('anggota.store'), dataAnggota(['no_rekening' => '001 234-567890']))
+            ->assertSessionHasNoErrors();
+
+        $anggota = Anggota::firstOrFail();
+        expect($anggota->no_rekening)->toBe('001234567890');
+        $this->get(route('anggota.show', $anggota))->assertOk()->assertSee('001234567890');
+        $this->get(route('anggota.edit', $anggota))->assertOk()->assertSee('001234567890');
+
+        $this->put(route('anggota.update', $anggota), dataAnggota(['no_rekening' => '000987654321']))
+            ->assertRedirect(route('anggota.show', $anggota));
+        expect($anggota->fresh()->no_rekening)->toBe('000987654321');
+
+        $this->put(route('anggota.update', $anggota), dataAnggota(['no_rekening' => '']))
+            ->assertRedirect(route('anggota.show', $anggota));
+        expect($anggota->fresh()->no_rekening)->toBeNull();
+    });
+
+    it('mengekspor nomor rekening sebagai teks dengan nol depan tetap utuh', function () {
+        Anggota::factory()->inRt($this->w['rtA1_1'])->inputBy($this->korte)
+            ->create(['no_rekening' => '001234567890']);
+
+        $raw = Excel::raw(new AnggotaExport(akun(Role::Admin)), ExcelType::CSV);
+        expect($raw)->toContain('"No Rekening"')->toContain('"001234567890"');
+    });
+
+    it('menolak nomor rekening berisi huruf, terlalu panjang, atau bukan teks', function ($rekening) {
+        $this->actingAs($this->korte)
+            ->post(route('anggota.store'), dataAnggota(['no_rekening' => $rekening]))
+            ->assertSessionHasErrors('no_rekening');
+
+        expect(Anggota::count())->toBe(0);
+    })->with([
+        'huruf' => ['123abc456'],
+        'lebih dari 50 digit' => [str_repeat('1', 51)],
+        'array' => [['12345']],
+    ]);
+});
 
 describe('validasi NIK', function () {
     it('menolak NIK yang bukan 16 digit angka', function (string $nik) {

@@ -22,6 +22,8 @@
     <x-field type="textarea" label="Alamat" name="alamat" :value="$anggota->alamat" required />
     <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" :value="$anggota->no_hp" inputmode="numeric" maxlength="13" autocomplete="off"
              hint="Format 08xxxxxxxxxx. Dipakai untuk kirim akun via WhatsApp." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
+    <x-field label="Nomor rekening (opsional)" name="no_rekening" :value="$anggota->no_rekening" inputmode="numeric" maxlength="50" autocomplete="off"
+             hint="Boleh dikosongkan jika belum ada nomor rekening." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 50)" />
 
     <div>
         <p class="mb-1.5 text-sm font-semibold text-gray-700">Wilayah <span class="text-red-600">*</span></p>

@@ -19,6 +19,7 @@
                     <img src="{{ asset('images/logo.jpg') }}" alt="Logo {{ config('app.name') }}" class="h-28 w-36 object-contain">
                 </div>
                 <h1 class="mt-4 text-lg font-bold text-white">Pendataan Tim Pemenangan</h1>
+                <p class="mt-1 text-sm font-semibold text-red-100">KONCONE DEDE PEMALANG</p>
             </div>
             <div class="rounded-3xl bg-white p-6 shadow-xl">
                 {{ $slot }}

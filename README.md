@@ -30,6 +30,7 @@ Wilayah awal mencakup 14 kecamatan Kabupaten Pemalang beserta 223 desa/kelurahan
 Daftar nama mengacu pada [Peta Desa Puspindes Pemalang](https://puspindes.pemalangkab.go.id/peta-desa-kabupaten-pemalang/), diperbarui dengan [daftar 13 desa Kecamatan Belik](https://belik.pemalangkab.go.id/potensi-wilayah/) dan dicocokkan dengan [jumlah 212 desa dan 11 kelurahan dari Pemkab Pemalang](https://pemalangkab.go.id/2026/11/pilkades-serentak-di-pemalang-berjalan-aman-dan-lancar). Verifikasi: 6 Desember 2026. Jalankan `php artisan db:seed --class=WilayahSeeder` untuk melengkapi database yang sudah ada, tanpa menghapus data manual atau membuat duplikat pada pasangan kecamatan/nama yang sama.
 Data anggota awal kosong; seeder standar tidak membuat anggota dummy. Role anggota tetap tersedia untuk pendaftaran anggota baru.
 Foto anggota bersifat opsional dan bisa diunggah saat tambah/ubah anggota (JPG, PNG, WebP; maksimal 2 MB). Foto disimpan di penyimpanan privat dan hanya dapat diakses oleh akun yang berhak melihat anggota tersebut.
+Nomor rekening anggota juga opsional, dapat ditambah/diubah/dikosongkan, serta ditampilkan pada detail, profil, dan export Excel. Nomor rekening disimpan sebagai teks agar angka nol di depan tetap utuh.
 **Ganti/hapus akun contoh sebelum dipakai sungguhan.**
 
 ## Struktur kode

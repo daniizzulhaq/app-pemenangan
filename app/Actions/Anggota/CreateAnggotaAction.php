@@ -25,7 +25,7 @@ class CreateAnggotaAction
     ) {}
 
     /**
-     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, rt_id: int, foto?: ?UploadedFile}  $data
+     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, rt_id: int, no_rekening?: ?string, foto?: ?UploadedFile}  $data
      * @return array{anggota: Anggota, user: User, password: string}
      */
     public function execute(User $actor, array $data): array
@@ -59,6 +59,7 @@ class CreateAnggotaAction
                     'nama' => $data['nama'],
                     'alamat' => $data['alamat'],
                     'no_hp' => $data['no_hp'] ?? null,
+                    'no_rekening' => $data['no_rekening'] ?? null,
                     'input_by' => $actor->id,
                     'foto_path' => $fotoPath,
                     ...$lokasi,

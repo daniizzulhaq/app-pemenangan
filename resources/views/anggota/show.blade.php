@@ -23,6 +23,10 @@
                         @endif
                     </dd>
                 </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase text-gray-500">Nomor Rekening</dt>
+                    <dd class="mt-1 break-all font-mono text-gray-900">{{ $anggota->no_rekening ?? '-' }}</dd>
+                </div>
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-semibold uppercase text-gray-500">Alamat</dt>
                     <dd class="mt-1 text-gray-900">{{ $anggota->alamat }}</dd>

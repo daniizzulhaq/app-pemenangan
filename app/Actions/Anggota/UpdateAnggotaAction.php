@@ -20,7 +20,7 @@ class UpdateAnggotaAction
         private readonly ActivityLogger $logger,
     ) {}
 
-    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, rt_id?: ?int, foto?: ?UploadedFile} $data */
+    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, rt_id?: ?int, no_rekening?: ?string, foto?: ?UploadedFile} $data */
     public function execute(User $actor, Anggota $anggota, array $data): Anggota
     {
         $rtId = $actor->hasRoleEnum(Role::Korte) || empty($data['rt_id']) ? $anggota->rt_id : (int) $data['rt_id'];
@@ -38,6 +38,7 @@ class UpdateAnggotaAction
                     'nama' => $data['nama'],
                     'alamat' => $data['alamat'],
                     'no_hp' => $data['no_hp'] ?? null,
+                    'no_rekening' => $data['no_rekening'] ?? null,
                     ...$lokasi,
                 ]);
                 if ($fotoPath) {
