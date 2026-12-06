@@ -31,6 +31,7 @@ class StoreKoordinatorRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
+            'tanggal_lahir' => ['bail', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'no_hp' => ['required', 'regex:/^08\d{8,11}$/', Rule::unique('users', 'username')],
             'role' => ['required', Rule::in($roles)],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -69,6 +70,7 @@ class StoreKoordinatorRequest extends FormRequest
     {
         return [
             'name' => 'nama',
+            'tanggal_lahir' => 'tanggal lahir',
             'no_hp' => 'nomor HP',
             'role' => 'jabatan',
             'foto' => 'foto koordinator',

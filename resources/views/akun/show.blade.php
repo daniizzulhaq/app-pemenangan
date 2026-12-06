@@ -9,6 +9,7 @@
                 </a>
             @endif
             <dl class="grid gap-4 sm:grid-cols-2">
+                <div><dt class="text-xs font-semibold uppercase text-gray-500">Tanggal Lahir</dt><dd class="mt-1">{{ $akun->tanggal_lahir?->format('d-m-Y') ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Username</dt><dd class="mt-1 font-mono text-lg">{{ $akun->username }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Nomor HP</dt><dd class="mt-1">{{ $akun->no_hp ?: '-' }}</dd></div>
                 <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase text-gray-500">Wilayah</dt><dd class="mt-1">{{ $akun->wilayahLabel() }}</dd></div>

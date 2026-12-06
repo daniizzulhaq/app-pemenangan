@@ -94,6 +94,16 @@ enum Role: string
         };
     }
 
+    /** Batas pilihan wilayah pada input anggota dan filter milik role ini. */
+    public function anggotaInputLevel(): string
+    {
+        return match ($this) {
+            self::Korkab => 'kecamatan',
+            self::Korcam => 'desa',
+            default => 'rt',
+        };
+    }
+
     public function isKoordinator(): bool
     {
         return in_array($this, self::koordinator(), true);

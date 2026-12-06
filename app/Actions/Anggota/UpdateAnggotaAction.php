@@ -2,7 +2,6 @@
 
 namespace App\Actions\Anggota;
 
-use App\Enums\Role;
 use App\Models\Anggota;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -20,11 +19,10 @@ class UpdateAnggotaAction
         private readonly ActivityLogger $logger,
     ) {}
 
-    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, rt_id?: ?int, no_rekening?: ?string, foto?: ?UploadedFile} $data */
+    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: ?int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile} $data */
     public function execute(User $actor, Anggota $anggota, array $data): Anggota
     {
-        $rtId = $actor->hasRoleEnum(Role::Korte) || empty($data['rt_id']) ? $anggota->rt_id : (int) $data['rt_id'];
-        $lokasi = $this->wilayah->resolve(null, null, $rtId);
+        $lokasi = $this->wilayah->resolveAnggota($actor, $data, $anggota);
         $fotoPath = isset($data['foto']) ? $data['foto']->store('anggota', 'local') : null;
         if ($fotoPath === false) {
             throw new RuntimeException('Foto anggota gagal disimpan.');
@@ -36,6 +34,7 @@ class UpdateAnggotaAction
                 $anggota->fill([
                     'nik' => $data['nik'],
                     'nama' => $data['nama'],
+                    'tanggal_lahir' => array_key_exists('tanggal_lahir', $data) ? $data['tanggal_lahir'] : $anggota->tanggal_lahir,
                     'alamat' => $data['alamat'],
                     'no_hp' => $data['no_hp'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,
@@ -51,6 +50,7 @@ class UpdateAnggotaAction
                 // Sinkronkan akun login anggota.
                 $anggota->loadMissing('user')->user?->update([
                     'name' => $anggota->nama,
+                    'tanggal_lahir' => $anggota->tanggal_lahir,
                     'username' => $anggota->nik,
                     'no_hp' => $anggota->no_hp,
                     ...$lokasi,

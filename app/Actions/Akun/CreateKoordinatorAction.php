@@ -19,7 +19,7 @@ class CreateKoordinatorAction
     ) {}
 
     /**
-     * @param  array{name: string, no_hp: string, role: string, kecamatan_id?: ?int, desa_id?: ?int, rt_id?: ?int, foto?: ?UploadedFile}  $data
+     * @param  array{name: string, no_hp: string, role: string, kecamatan_id?: ?int, desa_id?: ?int, rt_id?: ?int, tanggal_lahir?: ?string, foto?: ?UploadedFile}  $data
      * @return array{user: User, password: string}
      */
     public function execute(User $actor, array $data): array
@@ -37,6 +37,7 @@ class CreateKoordinatorAction
         $user = $this->photos->persist($data['foto'] ?? null, null, function (?string $path) use ($actor, $data, $role, $password, $lokasi) {
             $user = User::create([
                 'name' => $data['name'],
+                'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
                 'username' => $data['no_hp'],
                 'no_hp' => $data['no_hp'],
                 'password' => $password,

@@ -10,6 +10,10 @@
             @endif
             <dl class="grid gap-4 sm:grid-cols-2">
                 <div>
+                    <dt class="text-xs font-semibold uppercase text-gray-500">Tanggal Lahir</dt>
+                    <dd class="mt-1 text-gray-900">{{ $anggota->tanggal_lahir?->format('d-m-Y') ?? '-' }}</dd>
+                </div>
+                <div>
                     <dt class="text-xs font-semibold uppercase text-gray-500">NIK</dt>
                     <dd class="mt-1 font-mono text-lg text-gray-900">{{ $anggota->nik }}</dd>
                 </div>

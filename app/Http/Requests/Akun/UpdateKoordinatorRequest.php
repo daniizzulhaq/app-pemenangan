@@ -24,6 +24,7 @@ class UpdateKoordinatorRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
+            'tanggal_lahir' => ['bail', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'no_hp' => ['required', 'regex:/^08\d{8,11}$/', Rule::unique('users', 'username')->ignore($this->route('akun'))],
         ];
@@ -31,7 +32,7 @@ class UpdateKoordinatorRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['name' => 'nama', 'no_hp' => 'nomor HP', 'foto' => 'foto koordinator'];
+        return ['name' => 'nama', 'no_hp' => 'nomor HP', 'foto' => 'foto koordinator', 'tanggal_lahir' => 'tanggal lahir'];
     }
 
     public function messages(): array

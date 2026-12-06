@@ -25,11 +25,15 @@
                 @endif
 
                 <x-field label="Nama lengkap" name="name" required autocapitalize="words" />
+                <x-field type="date" label="Tanggal lahir (opsional)" name="tanggal_lahir" :max="now('Asia/Jakarta')->toDateString()" />
                 <x-foto-akun nama="koordinator" />
                 <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" inputmode="numeric" maxlength="13" required
                          hint="Format 08xxxxxxxxxx. Menjadi username untuk login." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
 
                 {{-- Pilihan wilayah mengikuti jabatan --}}
+                @if (count($roles) === 1)
+                    <x-wilayah-select :kecamatans="$kecamatans" :level="$roles[0]->wilayahLevel()" required />
+                @else
                 <template x-if="levels[role] === 'kecamatan'">
                     <div><x-wilayah-select :kecamatans="$kecamatans" level="kecamatan" required /></div>
                 </template>
@@ -39,6 +43,7 @@
                 <template x-if="levels[role] === 'rt'">
                     <div><x-wilayah-select :kecamatans="$kecamatans" level="rt" required /></div>
                 </template>
+                @endif
 
                 <div class="pt-2">
                     <x-submit-button>Buat Akun</x-submit-button>

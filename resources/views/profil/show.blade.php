@@ -20,13 +20,14 @@
                 </div>
             </div>
             <dl class="grid gap-4 sm:grid-cols-2">
+                <div><dt class="text-xs font-semibold uppercase text-gray-500">Tanggal Lahir</dt><dd class="mt-1">{{ $anggota->tanggal_lahir?->format('d-m-Y') ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">NIK</dt><dd class="mt-1 font-mono text-lg">{{ $anggota->nik }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Nomor HP</dt><dd class="mt-1">{{ $anggota->no_hp ?: '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Nomor Rekening</dt><dd class="mt-1 break-all font-mono">{{ $anggota->no_rekening ?? '-' }}</dd></div>
                 <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase text-gray-500">Alamat</dt><dd class="mt-1">{{ $anggota->alamat }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Kecamatan</dt><dd class="mt-1">{{ $anggota->kecamatan?->nama }}</dd></div>
-                <div><dt class="text-xs font-semibold uppercase text-gray-500">Desa</dt><dd class="mt-1">{{ $anggota->desa?->nama }}</dd></div>
-                <div><dt class="text-xs font-semibold uppercase text-gray-500">RT / TPS</dt><dd class="mt-1">{{ $anggota->rt?->nama }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase text-gray-500">Desa</dt><dd class="mt-1">{{ $anggota->desa?->nama ?? 'Belum ditentukan' }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase text-gray-500">RT / TPS</dt><dd class="mt-1">{{ $anggota->rt?->nama ?? 'Belum ditentukan' }}</dd></div>
             </dl>
             <p class="mt-5 rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">Ada data yang salah? Hubungi koordinator Anda untuk perbaikan.</p>
         </x-card>
@@ -34,7 +35,7 @@
         <x-card title="Koordinator Anda">
             @if ($korte)
                 <p class="font-semibold">{{ $korte->name }}</p>
-                <p class="text-sm text-gray-500">Koordinator RT/TPS</p>
+                <p class="text-sm text-gray-500">{{ $korte->roleEnum()?->label() ?? 'Koordinator' }}</p>
                 @if ($korte->no_hp)
                     <div class="mt-4 grid gap-2">
                         <a href="tel:{{ $korte->no_hp }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">

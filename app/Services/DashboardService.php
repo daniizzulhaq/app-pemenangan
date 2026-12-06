@@ -34,7 +34,7 @@ class DashboardService
             'rekap' => $this->rekap($user, $focus),
             'ranking' => $this->ranking($user, $focus),
             'terbaru' => $this->anggotaQuery($user, $focus)
-                ->with(['desa:id,nama', 'rt:id,nama'])
+                ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama'])
                 ->latest('anggotas.created_at')
                 ->limit(5)
                 ->get(),
@@ -158,6 +158,18 @@ class DashboardService
             ])
             ->sortByDesc('total')
             ->values();
+
+        $pending = $counts->get('');
+        if ($pending && in_array($column, ['desa_id', 'rt_id'], true)) {
+            $rows->push([
+                'id' => null,
+                'nama' => $column === 'desa_id' ? 'Desa belum ditentukan' : 'RT/TPS belum ditentukan',
+                'total' => (int) $pending->total,
+                'hari_ini' => (int) $pending->hari_ini,
+                'drill' => null,
+            ]);
+            $rows = $rows->sortByDesc('total')->values();
+        }
 
         return ['judul' => $judul, 'kolom' => $kolom, 'rows' => $rows];
     }

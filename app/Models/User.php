@@ -19,7 +19,7 @@ class User extends Authenticatable
     use HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
-        'name', 'username', 'no_hp', 'password', 'foto_path',
+        'name', 'username', 'no_hp', 'password', 'foto_path', 'tanggal_lahir',
         'kecamatan_id', 'desa_id', 'rt_id', 'parent_id',
         'must_change_password', 'is_active', 'last_login_at',
     ];
@@ -33,6 +33,7 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'tanggal_lahir' => 'date',
         ];
     }
 

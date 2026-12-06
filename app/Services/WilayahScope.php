@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Role;
+use App\Models\Anggota;
 use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\Rt;
@@ -124,5 +125,39 @@ class WilayahScope
         }
 
         return ['kecamatan_id' => $kecamatanId, 'desa_id' => null, 'rt_id' => null];
+    }
+
+    /**
+     * Input bertahap: Korkab menetapkan kecamatan, Korcam desa, Kordes RT/TPS.
+     * Pertahankan rincian wilayah saat atasan mengedit tanpa memindahkan wilayah induk.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{kecamatan_id: ?int, desa_id: ?int, rt_id: ?int}
+     */
+    public function resolveAnggota(User $actor, array $data, ?Anggota $existing = null): array
+    {
+        if ($actor->hasRoleEnum(Role::Korkab)) {
+            $kecamatanId = (int) $data['kecamatan_id'];
+            if ($existing && $existing->kecamatan_id === $kecamatanId) {
+                return $existing->only(['kecamatan_id', 'desa_id', 'rt_id']);
+            }
+
+            return $this->resolve($kecamatanId, null, null);
+        }
+
+        if ($actor->hasRoleEnum(Role::Korcam)) {
+            $desaId = (int) $data['desa_id'];
+            if ($existing && $existing->desa_id === $desaId) {
+                return $existing->only(['kecamatan_id', 'desa_id', 'rt_id']);
+            }
+
+            return $this->resolve(null, $desaId, null);
+        }
+
+        $rtId = $actor->hasRoleEnum(Role::Korte)
+            ? ($existing?->rt_id ?? $actor->rt_id)
+            : (int) $data['rt_id'];
+
+        return $this->resolve(null, null, $rtId);
     }
 }

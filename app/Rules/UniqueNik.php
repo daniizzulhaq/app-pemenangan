@@ -17,7 +17,7 @@ class UniqueNik implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $existing = Anggota::withTrashed()
-            ->with(['inputBy:id,name', 'desa:id,nama', 'rt:id,nama'])
+            ->with(['inputBy:id,name', 'kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama'])
             ->where('nik', $value)
             ->when($this->ignoreId, fn ($q) => $q->whereKeyNot($this->ignoreId))
             ->first();
@@ -27,7 +27,9 @@ class UniqueNik implements ValidationRule
         }
 
         $penginput = $existing->inputBy?->name ?? 'koordinator lain';
-        $wilayah = trim(($existing->desa?->nama ?? '-').' / '.($existing->rt?->nama ?? '-'));
+        $wilayah = $existing->desa
+            ? $existing->desa->nama.($existing->rt ? ' / '.$existing->rt->nama : '')
+            : ($existing->kecamatan?->nama ?? '-');
         $catatan = $existing->trashed() ? ' (data sudah dihapus, hubungi admin untuk memulihkan)' : '';
 
         $fail("NIK sudah terdaftar, diinput oleh {$penginput} - {$wilayah}{$catatan}");

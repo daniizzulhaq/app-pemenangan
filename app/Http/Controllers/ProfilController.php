@@ -24,12 +24,12 @@ class ProfilController extends Controller
         abort_unless($anggota, 404, 'Data anggota tidak ditemukan.');
 
         // Korte RT anggota; bila belum ada, tampilkan koordinator yang menginput.
-        $korte = User::query()
+        $korte = $anggota->rt_id ? User::query()
             ->withRole(Role::Korte)
             ->active()
             ->where('rt_id', $anggota->rt_id)
-            ->first(['id', 'name', 'no_hp'])
-            ?? $anggota->inputBy;
+            ->first(['id', 'name', 'no_hp']) : null;
+        $korte ??= $anggota->inputBy;
 
         $waKorte = $korte?->no_hp
             ? WhatsApp::link($korte->no_hp, "Halo {$korte->name}, saya {$anggota->nama}.")

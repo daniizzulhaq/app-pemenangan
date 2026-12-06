@@ -50,26 +50,52 @@ abstract class AnggotaRequest extends FormRequest
                 Rule::unique('users', 'username')->ignore($this->ignoreUserId()),
             ],
             'nama' => ['required', 'string', 'max:100'],
+            'tanggal_lahir' => ['bail', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'alamat' => ['required', 'string', 'max:255'],
             'no_hp' => ['nullable', 'regex:/^08\d{8,11}$/'],
             'no_rekening' => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+$/'],
-            'rt_id' => ['required', 'integer', 'exists:rts,id'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ];
+        ] + match ($this->user()->roleEnum()) {
+            Role::Korkab => [
+                'kecamatan_id' => ['required', 'integer', 'exists:kecamatans,id'],
+                'desa_id' => ['exclude'],
+                'rt_id' => ['exclude'],
+            ],
+            Role::Korcam => [
+                'desa_id' => ['required', 'integer', 'exists:desas,id'],
+                'rt_id' => ['exclude'],
+            ],
+            default => ['rt_id' => ['required', 'integer', 'exists:rts,id']],
+        };
     }
 
     public function after(): array
     {
         return [
             function (Validator $validator) {
-                if ($validator->errors()->has('rt_id')) {
+                $field = match ($this->user()->roleEnum()) {
+                    Role::Korkab => 'kecamatan_id',
+                    Role::Korcam => 'desa_id',
+                    default => 'rt_id',
+                };
+                if ($validator->errors()->has($field)) {
                     return;
                 }
 
-                $rt = Rt::find($this->integer('rt_id'));
-
-                if (! $rt || ! app(WilayahScope::class)->allowsRt($this->user(), $rt)) {
-                    $validator->errors()->add('rt_id', 'RT/TPS yang dipilih di luar wilayah Anda.');
+                $scope = app(WilayahScope::class);
+                if ($field === 'kecamatan_id') {
+                    if (! $scope->allowsKecamatan($this->user(), $this->integer($field))) {
+                        $validator->errors()->add($field, 'Kecamatan yang dipilih di luar wilayah Anda.');
+                    }
+                } elseif ($field === 'desa_id') {
+                    if (! $scope->allowsDesa($this->user(), $this->integer($field))) {
+                        $validator->errors()->add($field, 'Desa/kelurahan yang dipilih di luar wilayah Anda.');
+                    }
+                } else {
+                    $rt = Rt::find($this->integer($field));
+                    if (! $rt || ! $scope->allowsRt($this->user(), $rt)) {
+                        $validator->errors()->add($field, 'RT/TPS yang dipilih di luar wilayah Anda.');
+                    }
                 }
             },
         ];
@@ -80,9 +106,12 @@ abstract class AnggotaRequest extends FormRequest
         return [
             'nik' => 'NIK',
             'nama' => 'nama',
+            'tanggal_lahir' => 'tanggal lahir',
             'alamat' => 'alamat',
             'no_hp' => 'nomor HP',
             'no_rekening' => 'nomor rekening',
+            'kecamatan_id' => 'kecamatan',
+            'desa_id' => 'desa/kelurahan',
             'rt_id' => 'RT/TPS',
             'foto' => 'foto anggota',
         ];

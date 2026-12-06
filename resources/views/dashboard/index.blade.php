@@ -111,7 +111,7 @@
                             @endif
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-semibold">{{ $a->nama }}</p>
-                                <p class="truncate text-xs text-gray-500">{{ $a->desa?->nama }} · {{ $a->rt?->nama }}</p>
+                                <p class="truncate text-xs text-gray-500">{{ $a->wilayahLabel() }}</p>
                             </div>
                             <span class="shrink-0 text-xs text-gray-400">{{ $a->created_at->diffForHumans() }}</span>
                         </a>

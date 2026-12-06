@@ -31,7 +31,7 @@
             <button class="min-h-12 rounded-xl bg-gray-900 px-4 text-sm font-semibold text-white">Cari</button>
         </div>
         <div x-show="filter" x-cloak class="rounded-2xl bg-white p-3 ring-1 ring-gray-200">
-            <x-wilayah-select :kecamatans="$kecamatans" :selected="$filters" compact />
+            <x-wilayah-select :kecamatans="$kecamatans" :level="$wilayahLevel" :selected="$filters" compact />
             <div class="mt-3 flex justify-end gap-2">
                 <a href="{{ route('anggota.index') }}" class="min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100">Reset</a>
                 <button class="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white">Terapkan</button>
@@ -67,7 +67,7 @@
                         </div>
                         <x-icon name="chevron-right" class="mt-1 h-5 w-5 shrink-0 text-gray-300" />
                     </div>
-                    <p class="mt-2 text-xs text-gray-500">{{ $a->desa?->nama }} · {{ $a->rt?->nama }} · oleh {{ $a->inputBy?->name }}</p>
+                    <p class="mt-2 text-xs text-gray-500">{{ $a->wilayahLabel() }} · oleh {{ $a->inputBy?->name }}</p>
                 </a>
             @endforeach
         </div>
@@ -100,7 +100,7 @@
                                 <td class="px-4 py-3 font-mono text-gray-600">{{ $a->nik_masked }}</td>
                                 <td class="px-4 py-3 text-gray-600">{{ $a->no_hp ?: '-' }}</td>
                                 <td class="px-4 py-3 text-gray-600">
-                                    {{ $a->rt?->nama }}<br><span class="text-xs text-gray-400">{{ $a->desa?->nama }}, {{ $a->kecamatan?->nama }}</span>
+                                    {{ $a->wilayahLabel() }}
                                 </td>
                                 <td class="px-4 py-3 text-gray-600">{{ $a->inputBy?->name }}<br><span class="text-xs text-gray-400">{{ $a->created_at->translatedFormat('d M Y') }}</span></td>
                                 <td class="px-4 py-3">

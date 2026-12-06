@@ -42,6 +42,7 @@ class AnggotaController extends Controller
             'anggotas' => $anggotas,
             'filters' => $filters,
             'kecamatans' => $this->wilayah->kecamatans($user),
+            'wilayahLevel' => $user->roleEnum()->anggotaInputLevel(),
             'canExport' => $user->can('export', Anggota::class),
         ]);
     }
@@ -138,6 +139,7 @@ class AnggotaController extends Controller
         return [
             'anggota' => $anggota,
             'isKorte' => $isKorte,
+            'wilayahLevel' => $user->roleEnum()->anggotaInputLevel(),
             'wilayahKorte' => $isKorte ? $user->wilayahLabel() : null,
             'kecamatans' => $isKorte ? collect() : $this->wilayah->kecamatans($user),
         ];

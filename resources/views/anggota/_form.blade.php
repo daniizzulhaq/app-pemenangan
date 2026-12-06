@@ -3,6 +3,7 @@
     <x-field label="NIK" name="nik" :value="$anggota->nik" inputmode="numeric" pattern="\d{16}" maxlength="16" autocomplete="off" required
              hint="16 digit angka sesuai KTP." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 16)" />
     <x-field label="Nama lengkap" name="nama" :value="$anggota->nama" autocomplete="off" autocapitalize="words" required />
+    <x-field type="date" label="Tanggal lahir (opsional)" name="tanggal_lahir" :value="$anggota->tanggal_lahir?->format('Y-m-d')" :max="now('Asia/Jakarta')->toDateString()" />
     <div x-data="{ preview: null, destroy() { if (this.preview) URL.revokeObjectURL(this.preview) } }">
         <label for="foto" class="mb-1.5 block text-sm font-semibold text-gray-700">Foto anggota <span class="font-normal text-gray-500">(opsional)</span></label>
         <div class="mb-3">
@@ -34,7 +35,12 @@
             </div>
             <p class="mt-1 text-xs text-gray-500">Otomatis sesuai wilayah akun Anda.</p>
         @else
-            <x-wilayah-select :kecamatans="$kecamatans" :selected="$anggota->only(['kecamatan_id', 'desa_id', 'rt_id'])" required />
+            <x-wilayah-select :kecamatans="$kecamatans" :level="$wilayahLevel" :selected="$anggota->only(['kecamatan_id', 'desa_id', 'rt_id'])" required />
+            @if ($wilayahLevel === 'kecamatan')
+                <p class="mt-1 text-xs text-gray-500">Desa/kelurahan dilengkapi Korcam, lalu RT/TPS dilengkapi Kordes.</p>
+            @elseif ($wilayahLevel === 'desa')
+                <p class="mt-1 text-xs text-gray-500">RT/TPS dilengkapi Kordes.</p>
+            @endif
         @endif
     </div>
 </div>

@@ -25,14 +25,12 @@ class CreateAnggotaAction
     ) {}
 
     /**
-     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, rt_id: int, no_rekening?: ?string, foto?: ?UploadedFile}  $data
+     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile}  $data
      * @return array{anggota: Anggota, user: User, password: string}
      */
     public function execute(User $actor, array $data): array
     {
-        // Korte: wilayah selalu mengikuti akunnya.
-        $rtId = $actor->hasRoleEnum(Role::Korte) ? $actor->rt_id : (int) $data['rt_id'];
-        $lokasi = $this->wilayah->resolve(null, null, $rtId);
+        $lokasi = $this->wilayah->resolveAnggota($actor, $data);
         $password = PasswordGenerator::generate();
         $fotoPath = isset($data['foto']) ? $data['foto']->store('anggota', 'local') : null;
         if ($fotoPath === false) {
@@ -43,6 +41,7 @@ class CreateAnggotaAction
             return DB::transaction(function () use ($actor, $data, $lokasi, $password, $fotoPath) {
                 $user = User::create([
                     'name' => $data['nama'],
+                    'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
                     'username' => $data['nik'],
                     'no_hp' => $data['no_hp'] ?? null,
                     'password' => $password,
@@ -57,6 +56,7 @@ class CreateAnggotaAction
                     'user_id' => $user->id,
                     'nik' => $data['nik'],
                     'nama' => $data['nama'],
+                    'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
                     'alamat' => $data['alamat'],
                     'no_hp' => $data['no_hp'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,
