@@ -58,6 +58,8 @@ class CreateAnggotaAction
                     'nama' => $data['nama'],
                     'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
                     'alamat' => $data['alamat'],
+                    'no_rt' => $data['no_rt'] ?? null,
+                    'no_rw' => $data['no_rw'] ?? null,
                     'no_hp' => $data['no_hp'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,
                     'input_by' => $actor->id,

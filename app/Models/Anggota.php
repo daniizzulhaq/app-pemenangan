@@ -15,7 +15,7 @@ class Anggota extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'nik', 'nama', 'alamat', 'no_hp', 'no_rekening', 'foto_path', 'tanggal_lahir',
+        'user_id', 'nik', 'nama', 'alamat', 'no_rt', 'no_rw', 'no_hp', 'no_rekening', 'foto_path', 'tanggal_lahir',
         'kecamatan_id', 'desa_id', 'rt_id', 'input_by',
     ];
 

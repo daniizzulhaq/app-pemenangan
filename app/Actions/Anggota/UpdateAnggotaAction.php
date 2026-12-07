@@ -36,6 +36,8 @@ class UpdateAnggotaAction
                     'nama' => $data['nama'],
                     'tanggal_lahir' => array_key_exists('tanggal_lahir', $data) ? $data['tanggal_lahir'] : $anggota->tanggal_lahir,
                     'alamat' => $data['alamat'],
+                    'no_rt' => array_key_exists('no_rt', $data) ? $data['no_rt'] : $anggota->no_rt,
+                    'no_rw' => array_key_exists('no_rw', $data) ? $data['no_rw'] : $anggota->no_rw,
                     'no_hp' => $data['no_hp'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,
                     ...$lokasi,

@@ -35,6 +35,14 @@
                     <dt class="text-xs font-semibold uppercase text-gray-500">Alamat</dt>
                     <dd class="mt-1 text-gray-900">{{ $anggota->alamat }}</dd>
                 </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase text-gray-500">RT</dt>
+                    <dd class="mt-1 text-gray-900">{{ $anggota->no_rt ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase text-gray-500">RW</dt>
+                    <dd class="mt-1 text-gray-900">{{ $anggota->no_rw ?? '-' }}</dd>
+                </div>
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-semibold uppercase text-gray-500">Wilayah</dt>
                     <dd class="mt-1 text-gray-900">{{ $anggota->wilayahLabel() }}</dd>

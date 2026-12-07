@@ -21,6 +21,12 @@
         @error('foto')<p id="foto-error" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
     </div>
     <x-field type="textarea" label="Alamat" name="alamat" :value="$anggota->alamat" required />
+    <div class="grid grid-cols-2 gap-3">
+        <x-field label="RT (opsional)" name="no_rt" :value="$anggota->no_rt" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Contoh: 001"
+                 x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 3)" />
+        <x-field label="RW (opsional)" name="no_rw" :value="$anggota->no_rw" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Contoh: 002"
+                 x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 3)" />
+    </div>
     <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" :value="$anggota->no_hp" inputmode="numeric" maxlength="13" autocomplete="off"
              hint="Format 08xxxxxxxxxx. Dipakai untuk kirim akun via WhatsApp." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
     <x-field label="Nomor rekening (opsional)" name="no_rekening" :value="$anggota->no_rekening" inputmode="numeric" maxlength="50" autocomplete="off"
