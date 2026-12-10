@@ -20,6 +20,22 @@
         <p id="foto-hint" class="mt-1 text-xs text-gray-500">JPG, PNG, atau WebP, maksimal 2 MB. {{ $anggota->foto_path ? 'Pilih foto baru untuk mengganti foto lama.' : 'Pilih foto dari galeri atau kamera perangkat.' }}</p>
         @error('foto')<p id="foto-error" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
     </div>
+    <div x-data="{ preview: null, destroy() { if (this.preview) URL.revokeObjectURL(this.preview) } }">
+        <label for="foto_ktp" class="mb-1.5 block text-sm font-semibold text-gray-700">Foto KTP <span class="font-normal text-gray-500">(opsional)</span></label>
+        <div class="mb-3">
+            <template x-if="preview">
+                <img :src="preview" alt="Pratinjau foto KTP" class="h-32 w-52 rounded-xl bg-gray-50 object-contain ring-1 ring-gray-200">
+            </template>
+            @if ($anggota->foto_ktp_path)
+                <img x-show="!preview" src="{{ route('anggota.foto-ktp', $anggota) }}" alt="Foto KTP {{ $anggota->nama }}" class="h-32 w-52 rounded-xl bg-gray-50 object-contain ring-1 ring-gray-200">
+            @endif
+        </div>
+        <input type="file" id="foto_ktp" name="foto_ktp" accept="image/jpeg,image/png,image/webp" aria-describedby="foto_ktp-hint{{ $errors->has('foto_ktp') ? ' foto_ktp-error' : '' }}" @error('foto_ktp') aria-invalid="true" @enderror
+               @change="if (preview) URL.revokeObjectURL(preview); preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+               class="block w-full min-w-0 rounded-xl border border-gray-300 bg-white p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:font-semibold file:text-gray-700 focus:border-red-500 focus:ring-red-500">
+        <p id="foto_ktp-hint" class="mt-1 text-xs text-gray-500">JPG, PNG, atau WebP, maksimal 2 MB. {{ $anggota->foto_ktp_path ? 'Pilih foto baru untuk mengganti foto KTP lama.' : 'Pastikan tulisan di KTP terbaca jelas.' }}</p>
+        @error('foto_ktp')<p id="foto_ktp-error" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+    </div>
     <x-field type="textarea" label="Alamat" name="alamat" :value="$anggota->alamat" required />
     <div class="grid grid-cols-2 gap-3">
         <x-field label="RT (opsional)" name="no_rt" :value="$anggota->no_rt" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Contoh: 001"

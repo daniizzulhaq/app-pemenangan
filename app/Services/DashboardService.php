@@ -144,7 +144,7 @@ class DashboardService
             ->keyBy('gid');
 
         // Level RT: daftar penginput diambil dari hasil hitungan.
-        $children ??= User::whereIn('id', $counts->keys())->orderBy('name')->get(['id', 'name as nama']);
+        $children ??= User::withTrashed()->whereIn('id', $counts->keys())->orderBy('name')->get(['id', 'name as nama']);
 
         // Korcam/Kordes/Korte hanya melihat anak wilayah yang masuk cakupannya.
         $rows = $children

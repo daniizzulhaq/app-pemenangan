@@ -1,5 +1,5 @@
-<x-app-layout title="Input Anggota">
-    <x-page-header title="Input Anggota" subtitle="Akun login anggota dibuat otomatis." :back="route('anggota.index')" />
+<x-app-layout title="Registrasi Anggota">
+    <x-page-header title="Registrasi Anggota Koncone Dede Pemalang" subtitle="Akun login anggota dibuat otomatis." :back="route('anggota.index')" />
 
     <div class="max-w-2xl">
         <x-card>

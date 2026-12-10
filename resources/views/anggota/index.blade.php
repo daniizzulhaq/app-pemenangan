@@ -11,7 +11,7 @@
             @endif
             @can('create', App\Models\Anggota::class)
                 <a href="{{ route('anggota.create') }}" class="hidden min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:inline-flex">
-                    <x-icon name="plus" class="h-5 w-5" /> Input Anggota
+                    <x-icon name="plus" class="h-5 w-5" /> Registrasi Anggota
                 </a>
             @endcan
         </x-slot:actions>
@@ -46,7 +46,7 @@
                 @can('create', App\Models\Anggota::class)
                     <x-slot:action>
                         <a href="{{ route('anggota.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white">
-                            <x-icon name="plus" class="h-5 w-5" /> Input Anggota
+                            <x-icon name="plus" class="h-5 w-5" /> Registrasi Anggota
                         </a>
                     </x-slot:action>
                 @endcan

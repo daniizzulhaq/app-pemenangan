@@ -15,7 +15,7 @@ class Anggota extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'nik', 'nama', 'alamat', 'no_rt', 'no_rw', 'no_hp', 'no_rekening', 'foto_path', 'tanggal_lahir',
+        'user_id', 'nik', 'nama', 'alamat', 'no_rt', 'no_rw', 'no_hp', 'no_rekening', 'foto_path', 'foto_ktp_path', 'tanggal_lahir',
         'kecamatan_id', 'desa_id', 'rt_id', 'input_by',
     ];
 
@@ -37,7 +37,7 @@ class Anggota extends Model
     /** Koordinator yang menginput. */
     public function inputBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'input_by');
+        return $this->belongsTo(User::class, 'input_by')->withTrashed();
     }
 
     public function kecamatan(): BelongsTo

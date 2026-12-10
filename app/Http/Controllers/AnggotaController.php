@@ -67,7 +67,7 @@ class AnggotaController extends Controller
             'no_hp' => $anggota->no_hp,
             'wa_link' => WhatsApp::link($anggota->no_hp, WhatsApp::credentialMessage($anggota->nama, $akun->username, $password)),
             'lanjut_url' => route('anggota.create'),
-            'lanjut_label' => 'Input Anggota Lagi',
+            'lanjut_label' => 'Registrasi Anggota Lagi',
             'kembali_url' => route('anggota.index'),
             'kembali_label' => 'Ke Daftar Anggota',
         ]);
@@ -88,6 +88,17 @@ class AnggotaController extends Controller
         abort_unless($anggota->foto_path && Storage::disk('local')->exists($anggota->foto_path), 404);
 
         return Storage::disk('local')->response($anggota->foto_path, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function fotoKtp(Anggota $anggota): StreamedResponse
+    {
+        $this->authorize('view', $anggota);
+        abort_unless($anggota->foto_ktp_path && Storage::disk('local')->exists($anggota->foto_ktp_path), 404);
+
+        return Storage::disk('local')->response($anggota->foto_ktp_path, null, [
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

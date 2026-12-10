@@ -18,7 +18,7 @@ class ProfilController extends Controller
         $user = $request->user();
 
         $anggota = $user->anggota()
-            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'inputBy:id,name,no_hp'])
+            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'inputBy:id,name,no_hp,deleted_at'])
             ->first();
 
         abort_unless($anggota, 404, 'Data anggota tidak ditemukan.');
@@ -29,7 +29,7 @@ class ProfilController extends Controller
             ->active()
             ->where('rt_id', $anggota->rt_id)
             ->first(['id', 'name', 'no_hp']) : null;
-        $korte ??= $anggota->inputBy;
+        $korte ??= $anggota->inputBy?->trashed() ? null : $anggota->inputBy;
 
         $waKorte = $korte?->no_hp
             ? WhatsApp::link($korte->no_hp, "Halo {$korte->name}, saya {$anggota->nama}.")

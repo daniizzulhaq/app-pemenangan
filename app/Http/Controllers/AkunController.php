@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Akun\CreateKoordinatorAction;
+use App\Actions\Akun\DeleteAkunAction;
 use App\Actions\Akun\UpdateKoordinatorAction;
 use App\Enums\Role;
 use App\Http\Requests\Akun\StoreKoordinatorRequest;
@@ -110,6 +111,15 @@ class AkunController extends Controller
         $action->execute($akun, $request->validated());
 
         return redirect()->route('akun.show', $akun)->with('success', 'Akun berhasil diperbarui.');
+    }
+
+    public function destroy(User $akun, DeleteAkunAction $action): RedirectResponse
+    {
+        $this->authorize('delete', $akun);
+
+        $action->execute($akun);
+
+        return redirect()->route('akun.index')->with('success', 'Akun berhasil dihapus.');
     }
 
     /** @return list<Role> */

@@ -1,10 +1,12 @@
 <x-app-layout title="Kelola Akun">
     <x-page-header title="Kelola Akun" :subtitle="number_format($users->total(), 0, ',', '.').' akun di wilayah Anda'">
+        @can('create', App\Models\User::class)
         <x-slot:actions>
             <a href="{{ route('akun.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-700">
                 <x-icon name="plus" class="h-5 w-5" /> Buat Akun
             </a>
         </x-slot:actions>
+        @endcan
     </x-page-header>
 
     <form method="GET" class="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
@@ -56,6 +58,16 @@
                         <span>{{ number_format($u->input_anggotas_count, 0, ',', '.') }} anggota diinput</span>
                         <span>{{ $u->last_login_at ? 'Login '.$u->last_login_at->diffForHumans() : 'Belum pernah login' }}</span>
                     </div>
+                    @can('delete', $u)
+                        <div class="mt-3 border-t border-gray-100 pt-3">
+                            <x-confirm-delete :action="route('akun.destroy', $u)" title="Hapus akun?"
+                                :message="'Akun '.$u->name.' akan dihapus dan tidak bisa login lagi. Data anggota serta akun bawahannya tetap tersimpan.'">
+                                <button type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">
+                                    <x-icon name="trash" class="h-5 w-5" /> Hapus Akun
+                                </button>
+                            </x-confirm-delete>
+                        </div>
+                    @endcan
                 </div>
             @endforeach
         </div>

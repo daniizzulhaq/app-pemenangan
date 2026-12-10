@@ -68,6 +68,14 @@
                         </button>
                     </x-confirm-delete>
                 @endcan
+                @can('delete', $akun)
+                    <x-confirm-delete :action="route('akun.destroy', $akun)" title="Hapus akun?"
+                        :message="'Akun '.$akun->name.' akan dihapus dan tidak bisa login lagi. Data anggota serta akun bawahannya tetap tersimpan.'">
+                        <button type="button" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">
+                            <x-icon name="trash" class="h-5 w-5" /> Hapus Akun
+                        </button>
+                    </x-confirm-delete>
+                @endcan
             </div>
         </x-card>
     </div>

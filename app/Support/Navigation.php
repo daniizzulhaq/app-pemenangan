@@ -29,7 +29,7 @@ class Navigation
         ];
 
         if ($user->can('create', Anggota::class)) {
-            $items[] = ['label' => 'Input Anggota', 'route' => 'anggota.create', 'icon' => 'plus', 'active' => 'anggota.create', 'mobile' => true, 'primary' => true];
+            $items[] = ['label' => 'Registrasi Anggota', 'route' => 'anggota.create', 'icon' => 'plus', 'active' => 'anggota.create', 'mobile' => true, 'primary' => true];
         }
 
         if ($user->can('viewAny', User::class)) {

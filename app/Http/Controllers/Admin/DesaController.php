@@ -57,7 +57,7 @@ class DesaController extends Controller
 
     public function destroy(Desa $desa): RedirectResponse
     {
-        if ($desa->rts()->exists() || $desa->users()->exists() || $desa->anggotas()->withTrashed()->exists()) {
+        if ($desa->rts()->exists() || $desa->users()->withTrashed()->exists() || $desa->anggotas()->withTrashed()->exists()) {
             return back()->with('error', "Desa {$desa->nama} masih memiliki RT/akun/anggota sehingga tidak bisa dihapus.");
         }
 

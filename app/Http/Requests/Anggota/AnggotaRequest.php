@@ -57,6 +57,7 @@ abstract class AnggotaRequest extends FormRequest
             'no_hp' => ['nullable', 'regex:/^08\d{8,11}$/'],
             'no_rekening' => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+$/'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_ktp' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ] + match ($this->user()->roleEnum()) {
             Role::Korkab => [
                 'kecamatan_id' => ['required', 'integer', 'exists:kecamatans,id'],
@@ -118,6 +119,7 @@ abstract class AnggotaRequest extends FormRequest
             'desa_id' => 'desa/kelurahan',
             'rt_id' => 'RT/TPS',
             'foto' => 'foto anggota',
+            'foto_ktp' => 'foto KTP',
         ];
     }
 
@@ -133,6 +135,9 @@ abstract class AnggotaRequest extends FormRequest
             'foto.image' => 'File harus berupa foto.',
             'foto.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
             'foto.max' => 'Ukuran foto maksimal 2 MB.',
+            'foto_ktp.image' => 'File KTP harus berupa foto.',
+            'foto_ktp.mimes' => 'Foto KTP harus berformat JPG, PNG, atau WebP.',
+            'foto_ktp.max' => 'Ukuran foto KTP maksimal 2 MB.',
         ];
     }
 }

@@ -35,21 +35,6 @@ enum Role: string
         };
     }
 
-    /**
-     * Role akun koordinator yang boleh dibuat oleh role ini.
-     * (Akun anggota dibuat otomatis lewat input anggota.)
-     */
-    public function childRole(): ?self
-    {
-        return match ($this) {
-            self::Admin => self::Korkab,
-            self::Korkab => self::Korcam,
-            self::Korcam => self::Kordes,
-            self::Kordes => self::Korte,
-            default => null,
-        };
-    }
-
     /** Semakin kecil semakin tinggi jabatannya. */
     public function level(): int
     {
@@ -70,17 +55,24 @@ enum Role: string
 
     /**
      * Role akun koordinator yang bisa dibuat oleh role ini.
-     * Admin boleh membuat semua jenis koordinator.
+     * Pembuatan akun dipusatkan: admin membuat semua koordinator,
+     * korkab membuat korcam, kordes, dan korte. Role lain tidak bisa membuat akun.
      *
      * @return list<self>
      */
     public function creatableRoles(): array
     {
-        if ($this === self::Admin) {
-            return self::koordinator();
-        }
+        return match ($this) {
+            self::Admin => self::koordinator(),
+            self::Korkab => [self::Korcam, self::Kordes, self::Korte],
+            default => [],
+        };
+    }
 
-        return array_values(array_filter([$this->childRole()]));
+    /** Role ini punya koordinator bawahan yang bisa dikelola di menu Kelola Akun. */
+    public function managesKoordinator(): bool
+    {
+        return in_array($this, [self::Admin, self::Korkab, self::Korcam, self::Kordes], true);
     }
 
     /** Wilayah terdalam yang wajib diisi untuk akun role ini. */

@@ -19,7 +19,7 @@ class UpdateAnggotaAction
         private readonly ActivityLogger $logger,
     ) {}
 
-    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: ?int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile} $data */
+    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: ?int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile} $data */
     public function execute(User $actor, Anggota $anggota, array $data): Anggota
     {
         $lokasi = $this->wilayah->resolveAnggota($actor, $data, $anggota);
@@ -27,10 +27,18 @@ class UpdateAnggotaAction
         if ($fotoPath === false) {
             throw new RuntimeException('Foto anggota gagal disimpan.');
         }
+        $fotoKtpPath = isset($data['foto_ktp']) ? $data['foto_ktp']->store('anggota/ktp', 'local') : null;
+        if ($fotoKtpPath === false) {
+            if ($fotoPath) {
+                Storage::disk('local')->delete($fotoPath);
+            }
+            throw new RuntimeException('Foto KTP gagal disimpan.');
+        }
         $oldFotoPath = $anggota->foto_path;
+        $oldFotoKtpPath = $anggota->foto_ktp_path;
 
         try {
-            return DB::transaction(function () use ($anggota, $data, $lokasi, $fotoPath, $oldFotoPath) {
+            return DB::transaction(function () use ($anggota, $data, $lokasi, $fotoPath, $oldFotoPath, $fotoKtpPath, $oldFotoKtpPath) {
                 $anggota->fill([
                     'nik' => $data['nik'],
                     'nama' => $data['nama'],
@@ -44,6 +52,9 @@ class UpdateAnggotaAction
                 ]);
                 if ($fotoPath) {
                     $anggota->foto_path = $fotoPath;
+                }
+                if ($fotoKtpPath) {
+                    $anggota->foto_ktp_path = $fotoKtpPath;
                 }
 
                 $changes = $anggota->getDirty();
@@ -65,13 +76,14 @@ class UpdateAnggotaAction
                 if ($fotoPath && $oldFotoPath) {
                     DB::afterCommit(fn () => Storage::disk('local')->delete($oldFotoPath));
                 }
+                if ($fotoKtpPath && $oldFotoKtpPath) {
+                    DB::afterCommit(fn () => Storage::disk('local')->delete($oldFotoKtpPath));
+                }
 
                 return $anggota;
             });
         } catch (Throwable $exception) {
-            if ($fotoPath) {
-                Storage::disk('local')->delete($fotoPath);
-            }
+            Storage::disk('local')->delete(array_filter([$fotoPath, $fotoKtpPath]));
             throw $exception;
         }
     }

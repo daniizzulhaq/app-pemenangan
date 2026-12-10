@@ -46,7 +46,7 @@ class KecamatanController extends Controller
 
     public function destroy(Kecamatan $kecamatan): RedirectResponse
     {
-        if ($kecamatan->desas()->exists() || $kecamatan->users()->exists() || $kecamatan->anggotas()->withTrashed()->exists()) {
+        if ($kecamatan->desas()->exists() || $kecamatan->users()->withTrashed()->exists() || $kecamatan->anggotas()->withTrashed()->exists()) {
             return back()->with('error', "Kecamatan {$kecamatan->nama} masih memiliki desa/akun/anggota sehingga tidak bisa dihapus.");
         }
 

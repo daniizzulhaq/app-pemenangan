@@ -16,12 +16,13 @@ class UserPolicy
     /** Bisa membuka menu kelola akun koordinator. */
     public function viewAny(User $actor): bool
     {
-        return (bool) $actor->roleEnum()?->creatableRoles();
+        return (bool) $actor->roleEnum()?->managesKoordinator();
     }
 
+    /** Pembuatan akun koordinator hanya oleh admin dan korkab. */
     public function create(User $actor): bool
     {
-        return $this->viewAny($actor);
+        return (bool) $actor->roleEnum()?->creatableRoles();
     }
 
     public function view(User $actor, User $target): bool
@@ -43,6 +44,11 @@ class UserPolicy
     public function resetPassword(User $actor, User $target): bool
     {
         return $this->manage($actor, $target);
+    }
+
+    public function delete(User $actor, User $target): bool
+    {
+        return $actor->isAdmin() && $this->manage($actor, $target);
     }
 
     /**

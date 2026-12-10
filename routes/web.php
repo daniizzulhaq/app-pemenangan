@@ -35,12 +35,13 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     // Data anggota
     Route::get('anggota/export', AnggotaExportController::class)->name('anggota.export');
     Route::get('anggota/{anggota}/foto', [AnggotaController::class, 'foto'])->name('anggota.foto');
+    Route::get('anggota/{anggota}/foto-ktp', [AnggotaController::class, 'fotoKtp'])->name('anggota.foto-ktp');
     Route::resource('anggota', AnggotaController::class)->parameters(['anggota' => 'anggota']);
 
     // Kelola akun
     Route::get('akun/{akun}/foto', [AkunFotoController::class, 'show'])->name('akun.foto');
     Route::patch('foto-profil', [AkunFotoController::class, 'update'])->name('foto-profil.update');
-    Route::resource('akun', AkunController::class)->except('destroy');
+    Route::resource('akun', AkunController::class);
     Route::patch('akun/{akun}/status', AkunStatusController::class)->name('akun.status');
     Route::post('akun/{akun}/reset-password', AkunPasswordResetController::class)->name('akun.reset-password');
 

@@ -25,7 +25,7 @@ class CreateAnggotaAction
     ) {}
 
     /**
-     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile}  $data
+     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile}  $data
      * @return array{anggota: Anggota, user: User, password: string}
      */
     public function execute(User $actor, array $data): array
@@ -36,9 +36,16 @@ class CreateAnggotaAction
         if ($fotoPath === false) {
             throw new RuntimeException('Foto anggota gagal disimpan.');
         }
+        $fotoKtpPath = isset($data['foto_ktp']) ? $data['foto_ktp']->store('anggota/ktp', 'local') : null;
+        if ($fotoKtpPath === false) {
+            if ($fotoPath) {
+                Storage::disk('local')->delete($fotoPath);
+            }
+            throw new RuntimeException('Foto KTP gagal disimpan.');
+        }
 
         try {
-            return DB::transaction(function () use ($actor, $data, $lokasi, $password, $fotoPath) {
+            return DB::transaction(function () use ($actor, $data, $lokasi, $password, $fotoPath, $fotoKtpPath) {
                 $user = User::create([
                     'name' => $data['nama'],
                     'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
@@ -64,6 +71,7 @@ class CreateAnggotaAction
                     'no_rekening' => $data['no_rekening'] ?? null,
                     'input_by' => $actor->id,
                     'foto_path' => $fotoPath,
+                    'foto_ktp_path' => $fotoKtpPath,
                     ...$lokasi,
                 ]);
 
@@ -72,9 +80,7 @@ class CreateAnggotaAction
                 return ['anggota' => $anggota, 'user' => $user, 'password' => $password];
             });
         } catch (Throwable $exception) {
-            if ($fotoPath) {
-                Storage::disk('local')->delete($fotoPath);
-            }
+            Storage::disk('local')->delete(array_filter([$fotoPath, $fotoKtpPath]));
             throw $exception;
         }
     }

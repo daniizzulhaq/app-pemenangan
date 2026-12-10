@@ -95,7 +95,7 @@
                 Data anggota yang baru diinput akan muncul di sini.
                 @can('create', App\Models\Anggota::class)
                     <x-slot:action>
-                        <a href="{{ route('anggota.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white"><x-icon name="plus" class="h-5 w-5" /> Input Anggota</a>
+                        <a href="{{ route('anggota.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white"><x-icon name="plus" class="h-5 w-5" /> Registrasi Anggota</a>
                     </x-slot:action>
                 @endcan
             </x-empty-state>

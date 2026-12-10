@@ -17,7 +17,7 @@ function dataAnggotaBertahap(array $extra = []): array
 
 it('kolom wilayah pada form input dan filter mengikuti jenjang koordinator', function (string $actor, bool $desa, bool $rt) {
     $this->actingAs($this->{$actor});
-    foreach (['anggota.create', 'anggota.index', 'akun.create'] as $route) {
+    foreach (['anggota.create', 'anggota.index'] as $route) {
         $response = $this->get(route($route))->assertOk()->assertSee('name="kecamatan_id"', false);
         $desa ? $response->assertSee('name="desa_id"', false) : $response->assertDontSee('name="desa_id"', false);
         $rt ? $response->assertSee('name="rt_id"', false) : $response->assertDontSee('name="rt_id"', false);
@@ -27,6 +27,13 @@ it('kolom wilayah pada form input dan filter mengikuti jenjang koordinator', fun
     ['korcam', true, false],
     ['kordes', true, true],
 ]);
+
+it('form buat akun korkab menampilkan pilihan korcam, kordes, dan korte beserta wilayahnya', function () {
+    $this->actingAs($this->korkab)->get(route('akun.create'))->assertOk()
+        ->assertSee('name="role"', false)
+        ->assertSee('Koordinator Kecamatan')->assertSee('Koordinator Desa')->assertSee('Koordinator RT/TPS')
+        ->assertSee('name="kecamatan_id"', false)->assertSee('name="desa_id"', false)->assertSee('name="rt_id"', false);
+});
 
 it('Korkab menyimpan kecamatan tanpa desa atau RT meskipun kolom tersembunyi dikirim', function () {
     $this->actingAs($this->korkab)->post(route('anggota.store'), dataAnggotaBertahap([

@@ -66,7 +66,7 @@ class RtController extends Controller
 
     public function destroy(Rt $rt): RedirectResponse
     {
-        if ($rt->users()->exists() || $rt->anggotas()->withTrashed()->exists()) {
+        if ($rt->users()->withTrashed()->exists() || $rt->anggotas()->withTrashed()->exists()) {
             return back()->with('error', "{$rt->nama} masih memiliki akun/anggota sehingga tidak bisa dihapus.");
         }
 

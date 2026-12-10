@@ -82,7 +82,7 @@ it('halaman anggota & akun tampil untuk koordinator', function (string $role) {
 
     if ($role !== 'korte') {
         $this->get(route('akun.index'))->assertOk();
-        $this->get(route('akun.create'))->assertOk();
+        $this->get(route('akun.create'))->assertStatus(in_array($role, ['admin', 'korkab'], true) ? 200 : 403);
         $this->get(route('akun.show', $this->users['korte']))->assertOk();
         $this->get(route('akun.edit', $this->users['korte']))->assertOk();
     }

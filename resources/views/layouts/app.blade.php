@@ -23,7 +23,7 @@
             <img src="{{ asset('images/logo.jpg') }}" alt="Logo" class="h-11 w-14 rounded-lg object-contain">
             <div class="leading-tight">
                 <p class="font-bold text-red-700">{{ config('app.name') }}</p>
-                <p class="text-xs font-semibold text-gray-500">PEMALANG</p>
+                <p class="text-xs font-semibold text-gray-500">kekancan guyub rukun lan migunane</p>
             </div>
         </a>
         <nav class="flex-1 space-y-1 overflow-y-auto p-3">
@@ -59,7 +59,7 @@
             <img src="{{ asset('images/logo.jpg') }}" alt="Logo" class="h-9 w-11 rounded-md bg-white object-contain">
             <div class="min-w-0 leading-tight">
                 <p class="truncate text-sm font-bold">{{ config('app.name') }}</p>
-                <p class="text-xs font-semibold text-red-100">PEMALANG</p>
+                <p class="truncate text-xs font-semibold text-red-100">kekancan guyub rukun lan migunane</p>
                 <p class="truncate text-xs text-red-100">{{ $user->name }} · {{ $user->roleEnum()?->shortLabel() }}</p>
             </div>
         </a>
