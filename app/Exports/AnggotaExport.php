@@ -44,7 +44,7 @@ class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSi
 
     public function headings(): array
     {
-        return ['No', 'NIK', 'Nama', 'Tanggal Lahir', 'Alamat', 'No HP', 'No Rekening', 'Kecamatan', 'Desa', 'RT/TPS', 'Diinput Oleh', 'Tanggal Input', 'RT', 'RW'];
+        return ['No', 'NIK', 'Nama', 'Tanggal Lahir', 'Alamat', 'No HP', 'Bank / E-Wallet', 'No Rekening', 'Kecamatan', 'Desa', 'RT/TPS', 'Diinput Oleh', 'Tanggal Input', 'RT', 'RW'];
     }
 
     /** @param Anggota $row */
@@ -57,6 +57,7 @@ class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSi
             $row->tanggal_lahir?->format('d-m-Y'),
             $row->alamat,
             $row->no_hp,
+            $row->bank_ewallet,
             $row->no_rekening,
             $row->kecamatan?->nama,
             $row->desa?->nama,

@@ -25,7 +25,7 @@ class CreateAnggotaAction
     ) {}
 
     /**
-     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile}  $data
+     * @param  array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: int, bank_ewallet?: ?string, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile}  $data
      * @return array{anggota: Anggota, user: User, password: string}
      */
     public function execute(User $actor, array $data): array
@@ -68,6 +68,7 @@ class CreateAnggotaAction
                     'no_rt' => $data['no_rt'] ?? null,
                     'no_rw' => $data['no_rw'] ?? null,
                     'no_hp' => $data['no_hp'] ?? null,
+                    'bank_ewallet' => $data['bank_ewallet'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,
                     'input_by' => $actor->id,
                     'foto_path' => $fotoPath,

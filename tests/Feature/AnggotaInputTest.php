@@ -36,34 +36,34 @@ describe('nomor rekening opsional', function () {
 
     it('menjaga nol di depan nomor rekening dan dapat mengubah atau mengosongkannya', function () {
         $this->actingAs($this->korte)
-            ->post(route('anggota.store'), dataAnggota(['no_rekening' => '001 234-567890']))
+            ->post(route('anggota.store'), dataAnggota(['bank_ewallet' => 'BRI', 'no_rekening' => '001 234-567890']))
             ->assertSessionHasNoErrors();
 
         $anggota = Anggota::firstOrFail();
-        expect($anggota->no_rekening)->toBe('001234567890');
-        $this->get(route('anggota.show', $anggota))->assertOk()->assertSee('001234567890');
+        expect($anggota->no_rekening)->toBe('001234567890')->and($anggota->bank_ewallet)->toBe('BRI');
+        $this->get(route('anggota.show', $anggota))->assertOk()->assertSee('001234567890')->assertSee('BRI');
         $this->get(route('anggota.edit', $anggota))->assertOk()->assertSee('001234567890');
 
-        $this->put(route('anggota.update', $anggota), dataAnggota(['no_rekening' => '000987654321']))
+        $this->put(route('anggota.update', $anggota), dataAnggota(['bank_ewallet' => 'Mandiri', 'no_rekening' => '000987654321']))
             ->assertRedirect(route('anggota.show', $anggota));
-        expect($anggota->fresh()->no_rekening)->toBe('000987654321');
+        expect($anggota->fresh()->no_rekening)->toBe('000987654321')->and($anggota->fresh()->bank_ewallet)->toBe('Mandiri');
 
         $this->put(route('anggota.update', $anggota), dataAnggota(['no_rekening' => '']))
             ->assertRedirect(route('anggota.show', $anggota));
-        expect($anggota->fresh()->no_rekening)->toBeNull();
+        expect($anggota->fresh()->no_rekening)->toBeNull()->and($anggota->fresh()->bank_ewallet)->toBeNull();
     });
 
     it('mengekspor nomor rekening sebagai teks dengan nol depan tetap utuh', function () {
         Anggota::factory()->inRt($this->w['rtA1_1'])->inputBy($this->korte)
-            ->create(['no_rekening' => '001234567890']);
+            ->create(['bank_ewallet' => 'DANA', 'no_rekening' => '001234567890']);
 
         $raw = Excel::raw(new AnggotaExport(akun(Role::Admin)), ExcelType::CSV);
-        expect($raw)->toContain('"No Rekening"')->toContain('"001234567890"');
+        expect($raw)->toContain('"Bank / E-Wallet"')->toContain('"DANA"')->toContain('"No Rekening"')->toContain('"001234567890"');
     });
 
     it('menolak nomor rekening berisi huruf, terlalu panjang, atau bukan teks', function ($rekening) {
         $this->actingAs($this->korte)
-            ->post(route('anggota.store'), dataAnggota(['no_rekening' => $rekening]))
+            ->post(route('anggota.store'), dataAnggota(['bank_ewallet' => 'BRI', 'no_rekening' => $rekening]))
             ->assertSessionHasErrors('no_rekening');
 
         expect(Anggota::count())->toBe(0);
@@ -192,4 +192,27 @@ it('menyensor NIK di daftar dan menampilkan lengkap di detail', function () {
 
     $this->actingAs($this->korte)->get(route('anggota.show', $anggota))
         ->assertOk()->assertSee('3315123456780012');
+});
+
+it('mewajibkan bank/e-wallet dan nomornya diisi berpasangan', function () {
+    $this->actingAs($this->korte);
+
+    $this->post(route('anggota.store'), dataAnggota(['no_rekening' => '1234567890']))
+        ->assertSessionHasErrors(['bank_ewallet' => 'Pilih bank atau e-wallet untuk nomor rekening ini.']);
+    $this->post(route('anggota.store'), dataAnggota(['bank_ewallet' => 'OVO']))
+        ->assertSessionHasErrors('no_rekening');
+    $this->post(route('anggota.store'), dataAnggota(['bank_ewallet' => 'Bank Palsu', 'no_rekening' => '1234567890']))
+        ->assertSessionHasErrors('bank_ewallet');
+
+    expect(Anggota::count())->toBe(0);
+});
+
+it('menyimpan e-wallet beserta nomornya dan menampilkan pilihannya di form', function () {
+    $this->actingAs($this->korte)->get(route('anggota.create'))->assertOk()
+        ->assertSee('name="bank_ewallet"', false)->assertSee('E-Wallet')->assertSee('GoPay');
+
+    $this->post(route('anggota.store'), dataAnggota(['bank_ewallet' => 'GoPay', 'no_rekening' => '081234567890']))
+        ->assertSessionHasNoErrors();
+
+    expect(Anggota::firstOrFail())->bank_ewallet->toBe('GoPay')->no_rekening->toBe('081234567890');
 });

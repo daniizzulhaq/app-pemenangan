@@ -23,6 +23,7 @@
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Tanggal Lahir</dt><dd class="mt-1">{{ $anggota->tanggal_lahir?->format('d-m-Y') ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">NIK</dt><dd class="mt-1 font-mono text-lg">{{ $anggota->nik }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Nomor HP</dt><dd class="mt-1">{{ $anggota->no_hp ?: '-' }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase text-gray-500">Bank / E-Wallet</dt><dd class="mt-1">{{ $anggota->bank_ewallet ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Nomor Rekening</dt><dd class="mt-1 break-all font-mono">{{ $anggota->no_rekening ?? '-' }}</dd></div>
                 <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase text-gray-500">Alamat</dt><dd class="mt-1">{{ $anggota->alamat }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">RT</dt><dd class="mt-1">{{ $anggota->no_rt ?? '-' }}</dd></div>

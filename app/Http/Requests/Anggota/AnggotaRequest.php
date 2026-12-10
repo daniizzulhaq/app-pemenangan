@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Rt;
 use App\Rules\UniqueNik;
 use App\Services\WilayahScope;
+use App\Support\BankEwallet;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -33,6 +34,7 @@ abstract class AnggotaRequest extends FormRequest
             'nama' => trim((string) $this->input('nama')),
             'alamat' => trim((string) $this->input('alamat')),
             'no_rekening' => $rekening,
+            'bank_ewallet' => $this->filled('bank_ewallet') ? $this->input('bank_ewallet') : null,
         ]);
 
         // Korte tidak memilih wilayah: selalu RT miliknya.
@@ -55,7 +57,8 @@ abstract class AnggotaRequest extends FormRequest
             'no_rt' => ['nullable', 'string', 'regex:/^[0-9]{1,3}$/'],
             'no_rw' => ['nullable', 'string', 'regex:/^[0-9]{1,3}$/'],
             'no_hp' => ['nullable', 'regex:/^08\d{8,11}$/'],
-            'no_rekening' => ['nullable', 'string', 'max:50', 'regex:/^[0-9]+$/'],
+            'bank_ewallet' => ['nullable', 'required_with:no_rekening', Rule::in(BankEwallet::all())],
+            'no_rekening' => ['nullable', 'required_with:bank_ewallet', 'string', 'max:50', 'regex:/^[0-9]+$/'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'foto_ktp' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ] + match ($this->user()->roleEnum()) {
@@ -115,6 +118,7 @@ abstract class AnggotaRequest extends FormRequest
             'no_rw' => 'RW',
             'no_hp' => 'nomor HP',
             'no_rekening' => 'nomor rekening',
+            'bank_ewallet' => 'bank / e-wallet',
             'kecamatan_id' => 'kecamatan',
             'desa_id' => 'desa/kelurahan',
             'rt_id' => 'RT/TPS',
@@ -130,6 +134,9 @@ abstract class AnggotaRequest extends FormRequest
             'nik.unique' => 'NIK sudah dipakai sebagai username akun lain.',
             'no_hp.regex' => 'Nomor HP harus diawali 08 dan berisi 10-13 digit angka.',
             'no_rekening.regex' => 'Nomor rekening hanya boleh berisi angka.',
+            'no_rekening.required_with' => 'Nomor rekening / e-wallet wajib diisi jika bank atau e-wallet dipilih.',
+            'bank_ewallet.required_with' => 'Pilih bank atau e-wallet untuk nomor rekening ini.',
+            'bank_ewallet.in' => 'Pilihan bank / e-wallet tidak valid.',
             'no_rt.regex' => 'RT harus berisi 1-3 digit angka.',
             'no_rw.regex' => 'RW harus berisi 1-3 digit angka.',
             'foto.image' => 'File harus berupa foto.',

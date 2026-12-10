@@ -19,7 +19,7 @@ class UpdateAnggotaAction
         private readonly ActivityLogger $logger,
     ) {}
 
-    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: ?int, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile} $data */
+    /** @param array{nik: string, nama: string, alamat: string, no_hp: ?string, kecamatan_id?: int, desa_id?: int, rt_id?: ?int, bank_ewallet?: ?string, no_rekening?: ?string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile} $data */
     public function execute(User $actor, Anggota $anggota, array $data): Anggota
     {
         $lokasi = $this->wilayah->resolveAnggota($actor, $data, $anggota);
@@ -47,6 +47,7 @@ class UpdateAnggotaAction
                     'no_rt' => array_key_exists('no_rt', $data) ? $data['no_rt'] : $anggota->no_rt,
                     'no_rw' => array_key_exists('no_rw', $data) ? $data['no_rw'] : $anggota->no_rw,
                     'no_hp' => $data['no_hp'] ?? null,
+                    'bank_ewallet' => $data['bank_ewallet'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,
                     ...$lokasi,
                 ]);

@@ -30,8 +30,36 @@
     </div>
     <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" :value="$anggota->no_hp" inputmode="numeric" maxlength="13" autocomplete="off"
              hint="Format 08xxxxxxxxxx. Dipakai untuk kirim akun via WhatsApp." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
-    <x-field label="Nomor rekening (opsional)" name="no_rekening" :value="$anggota->no_rekening" inputmode="numeric" maxlength="50" autocomplete="off"
-             hint="Boleh dikosongkan jika belum ada nomor rekening." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 50)" />
+    @php $bankDipilih = old('bank_ewallet', $anggota->bank_ewallet); @endphp
+    <div class="space-y-4 rounded-xl bg-gray-50 p-4 ring-1 ring-gray-200"
+         x-data="{ bank: @js($bankDipilih ?? ''), ewallet: @js(App\Support\BankEwallet::EWALLET) }">
+        <x-select label="Bank / E-Wallet (opsional)" name="bank_ewallet" x-model="bank">
+            <option value="">— Pilih bank atau e-wallet —</option>
+            @foreach (App\Support\BankEwallet::BANK as $kelompok => $daftar)
+                <optgroup label="{{ $kelompok }}">
+                    @foreach ($daftar as $opsi)
+                        <option value="{{ $opsi }}" @selected($bankDipilih === $opsi)>{{ $opsi }}</option>
+                    @endforeach
+                </optgroup>
+            @endforeach
+            <optgroup label="E-Wallet">
+                @foreach (App\Support\BankEwallet::EWALLET as $opsi)
+                    <option value="{{ $opsi }}" @selected($bankDipilih === $opsi)>{{ $opsi }}</option>
+                @endforeach
+            </optgroup>
+        </x-select>
+        <div>
+            <label for="no_rekening" class="mb-1.5 block text-sm font-semibold text-gray-700"
+                   x-text="ewallet.includes(bank) ? 'Nomor ' + bank + ' (nomor HP terdaftar)' : (bank ? 'Nomor rekening ' + bank : 'Nomor rekening / e-wallet')">Nomor rekening / e-wallet</label>
+            <input type="text" id="no_rekening" name="no_rekening" value="{{ old('no_rekening', $anggota->no_rekening) }}" inputmode="numeric" maxlength="50" autocomplete="off"
+                   :required="bank !== ''" aria-describedby="no_rekening-hint{{ $errors->has('no_rekening') ? ' no_rekening-error' : '' }}" @error('no_rekening') aria-invalid="true" @enderror
+                   x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 50)"
+                   @class(['block min-h-12 w-full rounded-xl border-gray-300 text-base shadow-sm focus:border-red-500 focus:ring-red-500', 'border-red-400' => $errors->has('no_rekening')])>
+            <p id="no_rekening-hint" class="mt-1 text-xs text-gray-500"
+               x-text="bank === '' ? 'Pilih bank atau e-wallet dulu. Boleh dikosongkan jika belum ada.' : (ewallet.includes(bank) ? 'Isi nomor HP yang terdaftar di ' + bank + ', hanya angka.' : 'Hanya angka, tanpa spasi atau tanda strip.')">Pilih bank atau e-wallet dulu. Boleh dikosongkan jika belum ada.</p>
+            @error('no_rekening')<p id="no_rekening-error" class="mt-1 text-sm font-medium text-red-600">{{ $message }}</p>@enderror
+        </div>
+    </div>
 
     <div>
         <p class="mb-1.5 text-sm font-semibold text-gray-700">Wilayah <span class="text-red-600">*</span></p>
