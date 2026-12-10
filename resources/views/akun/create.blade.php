@@ -27,6 +27,7 @@
                 <x-field label="Nama lengkap" name="name" required autocapitalize="words" />
                 <x-field type="date" label="Tanggal lahir (opsional)" name="tanggal_lahir" :max="now('Asia/Jakarta')->toDateString()" />
                 <x-foto-akun nama="koordinator" />
+                <x-foto-ktp />
                 <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" inputmode="numeric" maxlength="13" required
                          hint="Format 08xxxxxxxxxx. Menjadi username untuk login." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
 

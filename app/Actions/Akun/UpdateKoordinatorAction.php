@@ -14,14 +14,18 @@ class UpdateKoordinatorAction
         private readonly AccountPhotoService $photos,
     ) {}
 
-    /** @param array{name: string, no_hp: string, tanggal_lahir?: ?string, foto?: ?UploadedFile} $data */
+    /** @param array{name: string, no_hp: string, tanggal_lahir?: ?string, foto?: ?UploadedFile, foto_ktp?: ?UploadedFile} $data */
     public function execute(User $target, array $data): User
     {
-        return $this->photos->persist($data['foto'] ?? null, $target->foto_path, function (?string $path) use ($target, $data) {
+        $uploads = ['foto_path' => $data['foto'] ?? null, 'foto_ktp_path' => $data['foto_ktp'] ?? null];
+        $oldPaths = ['foto_path' => $target->foto_path, 'foto_ktp_path' => $target->foto_ktp_path];
+
+        return $this->photos->persistMany($uploads, $oldPaths, function (array $paths) use ($target, $data) {
             $target->fill([
                 'name' => $data['name'],
                 'tanggal_lahir' => array_key_exists('tanggal_lahir', $data) ? $data['tanggal_lahir'] : $target->tanggal_lahir,
-                'foto_path' => $path,
+                'foto_path' => $paths['foto_path'],
+                'foto_ktp_path' => $paths['foto_ktp_path'],
                 'no_hp' => $data['no_hp'],
                 'username' => $data['no_hp'], // username koordinator = no HP
             ]);

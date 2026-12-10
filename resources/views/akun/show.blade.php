@@ -8,6 +8,18 @@
                     <img src="{{ route('akun.foto', $akun) }}" alt="Foto {{ $akun->name }}" class="h-40 w-32 rounded-2xl bg-gray-50 object-contain ring-1 ring-gray-200">
                 </a>
             @endif
+            @unless ($akun->hasRole(App\Enums\Role::Anggota->value))
+                <div class="mb-5">
+                    <p class="mb-2 text-xs font-semibold uppercase text-gray-500">Foto KTP</p>
+                    @if ($akun->foto_ktp_path)
+                        <a href="{{ route('akun.foto-ktp', $akun) }}" target="_blank" rel="noopener" class="inline-block" aria-label="Lihat foto KTP {{ $akun->name }} ukuran penuh">
+                            <img src="{{ route('akun.foto-ktp', $akun) }}" alt="Foto KTP {{ $akun->name }}" class="h-40 w-64 rounded-2xl bg-gray-50 object-contain ring-1 ring-gray-200">
+                        </a>
+                    @else
+                        <p class="text-sm text-gray-500">Foto KTP belum ditambahkan.</p>
+                    @endif
+                </div>
+            @endunless
             <dl class="grid gap-4 sm:grid-cols-2">
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Tanggal Lahir</dt><dd class="mt-1">{{ $akun->tanggal_lahir?->format('d-m-Y') ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Username</dt><dd class="mt-1 font-mono text-lg">{{ $akun->username }}</dd></div>

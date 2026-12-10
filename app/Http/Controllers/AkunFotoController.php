@@ -23,6 +23,17 @@ class AkunFotoController extends Controller
         ]);
     }
 
+    public function ktp(Request $request, User $akun): StreamedResponse
+    {
+        abort_unless($request->user()->is($akun) || $request->user()->can('view', $akun), 403);
+        abort_unless($akun->foto_ktp_path && Storage::disk('local')->exists($akun->foto_ktp_path), 404);
+
+        return Storage::disk('local')->response($akun->foto_ktp_path, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function update(Request $request, AccountPhotoService $photos, ActivityLogger $logger): RedirectResponse
     {
         $user = $request->user();

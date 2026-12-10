@@ -40,6 +40,7 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
 
     // Kelola akun
     Route::get('akun/{akun}/foto', [AkunFotoController::class, 'show'])->name('akun.foto');
+    Route::get('akun/{akun}/foto-ktp', [AkunFotoController::class, 'ktp'])->name('akun.foto-ktp');
     Route::patch('foto-profil', [AkunFotoController::class, 'update'])->name('foto-profil.update');
     Route::resource('akun', AkunController::class);
     Route::patch('akun/{akun}/status', AkunStatusController::class)->name('akun.status');

@@ -9,6 +9,7 @@
                 <x-field label="Nama lengkap" name="name" :value="$akun->name" required />
                 <x-field type="date" label="Tanggal lahir (opsional)" name="tanggal_lahir" :value="$akun->tanggal_lahir?->format('Y-m-d')" :max="now('Asia/Jakarta')->toDateString()" />
                 <x-foto-akun :url="$akun->foto_path ? route('akun.foto', $akun) : null" :nama="$akun->name" />
+                <x-foto-ktp :url="$akun->foto_ktp_path ? route('akun.foto-ktp', $akun) : null" :nama="$akun->name" />
                 <x-field type="tel" label="Nomor HP / WhatsApp" name="no_hp" :value="$akun->no_hp" inputmode="numeric" maxlength="13" required
                          hint="Mengubah nomor HP juga mengubah username login." x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 13)" />
                 <div class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
