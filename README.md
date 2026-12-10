@@ -23,7 +23,7 @@ Password semua akun: `password`
 | Role    | Username           | Wilayah                              |
 |---------|--------------------|--------------------------------------|
 | admin   | `admin`            | Semua                                |
-| korkab  | `081100000001`     | Kabupaten Pemalang                   |
+| korkab  | `082324327280`     | Kabupaten Pemalang                   |
 
 Wilayah awal mencakup 14 kecamatan Kabupaten Pemalang beserta 223 desa/kelurahan (212 desa dan 11 kelurahan), termasuk Sodong Basari di Kecamatan Belik. Pilihan desa otomatis mengikuti kecamatan. Setiap desa/kelurahan dilengkapi pilihan **RT/TPS 01–50** (total 11.150 pilihan) untuk penempatan akun Korte dan anggota. Admin dapat menambahkan/mengubah desa/kelurahan serta RT/TPS melalui **Master Wilayah**. Seluruh role tersedia sejak awal.
 
