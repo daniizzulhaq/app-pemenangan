@@ -5,6 +5,7 @@ namespace App\Http\Requests\Akun;
 use App\Enums\Role;
 use App\Models\Rt;
 use App\Models\User;
+use App\Rules\NomorHpTersedia;
 use App\Services\WilayahScope;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class StoreKoordinatorRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'tanggal_lahir' => ['bail', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
-            'no_hp' => ['required', 'regex:/^08\d{8,11}$/', Rule::unique('users', 'username')],
+            'no_hp' => ['required', 'regex:/^08\d{8,11}$/', new NomorHpTersedia],
             'role' => ['required', Rule::in($roles)],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'foto_ktp' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -86,7 +87,6 @@ class StoreKoordinatorRequest extends FormRequest
     {
         return [
             'no_hp.regex' => 'Nomor HP harus diawali 08 dan berisi 10-13 digit angka.',
-            'no_hp.unique' => 'Nomor HP sudah terdaftar sebagai akun lain.',
             'kecamatan_id.required_if' => 'Kecamatan wajib dipilih.',
             'desa_id.required_if' => 'Desa wajib dipilih.',
             'rt_id.required_if' => 'RT/TPS wajib dipilih.',

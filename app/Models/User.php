@@ -27,6 +27,15 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
+    /**
+     * Username pengganti untuk akun yang dihapus, supaya nomor HP/NIK-nya
+     * bisa dipakai lagi oleh akun baru. Tidak mungkin dipakai login (bukan angka).
+     */
+    public static function deletedUsername(int $id): string
+    {
+        return "hapus-{$id}";
+    }
+
     protected function casts(): array
     {
         return [

@@ -66,12 +66,52 @@ it('korte dan anggota tidak bisa membuka kelola akun', function (Role $role) {
     $this->actingAs(akun($role, $this->w['rtA1_1']))->get(route('akun.index'))->assertForbidden();
 })->with([Role::Korte, Role::Anggota]);
 
-it('menolak no HP yang sudah terdaftar', function () {
-    akun(Role::Korte, $this->w['rtA1_1'], ['username' => '085711112222']);
+it('menolak no HP yang sudah terdaftar dan menyebut pemiliknya', function () {
+    akun(Role::Korte, $this->w['rtA1_1'], ['username' => '085711112222', 'name' => 'Pak Korte Lama']);
 
     $this->actingAs($this->korkab)->post(route('akun.store'), [
         'name' => 'X', 'no_hp' => '085711112222', 'role' => 'korte', 'rt_id' => $this->w['rtA1_2']->id,
-    ])->assertSessionHasErrors(['no_hp' => 'Nomor HP sudah terdaftar sebagai akun lain.']);
+    ])->assertSessionHasErrors(['no_hp' => 'Nomor HP sudah terdaftar sebagai akun lain: Pak Korte Lama (Korte).']);
+});
+
+it('nomor HP akun nonaktif tetap terpakai dengan pesan yang menjelaskan caranya', function () {
+    akun(Role::Korte, $this->w['rtA1_1'], ['username' => '085711112222', 'name' => 'Pak Korte Lama', 'is_active' => false]);
+
+    $this->actingAs($this->korkab)->post(route('akun.store'), [
+        'name' => 'X', 'no_hp' => '085711112222', 'role' => 'korte', 'rt_id' => $this->w['rtA1_2']->id,
+    ])->assertSessionHasErrors(['no_hp' => 'Nomor HP sudah terdaftar sebagai akun lain: Pak Korte Lama (Korte). Akun tersebut nonaktif; minta admin menghapusnya agar nomor ini bisa dipakai lagi.']);
+});
+
+it('nomor HP akun yang sudah dihapus bisa dipakai lagi untuk akun baru maupun saat ubah akun', function () {
+    $lama = akun(Role::Korte, $this->w['rtA1_1'], ['username' => '085711112222', 'no_hp' => '085711112222']);
+    $this->actingAs($this->admin)->delete(route('akun.destroy', $lama))->assertSessionHasNoErrors();
+
+    $lama = User::withTrashed()->findOrFail($lama->id);
+    expect($lama->trashed())->toBeTrue()
+        ->and($lama->username)->toBe('hapus-'.$lama->id)
+        ->and($lama->no_hp)->toBe('085711112222');
+
+    $this->actingAs($this->korkab)->post(route('akun.store'), [
+        'name' => 'Korte Baru', 'no_hp' => '085711112222', 'role' => 'korte', 'rt_id' => $this->w['rtA1_2']->id,
+    ])->assertRedirect(route('kredensial'));
+    expect(User::where('username', '085711112222')->sole()->name)->toBe('Korte Baru');
+
+    // Nomor dari akun lain yang dihapus juga bisa dipakai saat mengubah akun.
+    $lain = akun(Role::Korte, $this->w['rtA1_1'], ['username' => '085733334444']);
+    $this->actingAs($this->admin)->delete(route('akun.destroy', $lain));
+    $korte = User::where('username', '085711112222')->sole();
+    $this->actingAs($this->korkab)->put(route('akun.update', $korte), ['name' => 'Korte Baru', 'no_hp' => '085733334444'])
+        ->assertSessionHasNoErrors();
+    expect($korte->fresh()->username)->toBe('085733334444');
+});
+
+it('migrasi membebaskan username akun yang sudah terhapus sebelumnya', function () {
+    $lama = akun(Role::Korte, $this->w['rtA1_1'], ['username' => '085711112222']);
+    $lama->delete();
+
+    (require database_path('migrations/2026_12_10_040000_free_username_of_deleted_users.php'))->up();
+
+    expect(User::withTrashed()->find($lama->id)->username)->toBe('hapus-'.$lama->id);
 });
 
 it('admin bisa membuat semua jenis koordinator', function () {

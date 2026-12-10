@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Akun;
 
+use App\Rules\NomorHpTersedia;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateKoordinatorRequest extends FormRequest
 {
@@ -27,7 +27,7 @@ class UpdateKoordinatorRequest extends FormRequest
             'tanggal_lahir' => ['bail', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'foto_ktp' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'no_hp' => ['required', 'regex:/^08\d{8,11}$/', Rule::unique('users', 'username')->ignore($this->route('akun'))],
+            'no_hp' => ['required', 'regex:/^08\d{8,11}$/', new NomorHpTersedia($this->route('akun')?->id)],
         ];
     }
 
@@ -40,7 +40,6 @@ class UpdateKoordinatorRequest extends FormRequest
     {
         return [
             'no_hp.regex' => 'Nomor HP harus diawali 08 dan berisi 10-13 digit angka.',
-            'no_hp.unique' => 'Nomor HP sudah terdaftar sebagai akun lain.',
         ];
     }
 }

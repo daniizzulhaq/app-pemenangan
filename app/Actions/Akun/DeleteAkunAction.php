@@ -13,7 +13,12 @@ class DeleteAkunAction
     public function execute(User $akun): void
     {
         DB::transaction(function () use ($akun) {
-            $akun->forceFill(['is_active' => false, 'remember_token' => null])->save();
+            // Bebaskan username (nomor HP) agar bisa dipakai akun baru; no_hp asli tetap disimpan untuk riwayat.
+            $akun->forceFill([
+                'is_active' => false,
+                'remember_token' => null,
+                'username' => User::deletedUsername($akun->id),
+            ])->save();
             $akun->delete();
 
             DB::table('sessions')->where('user_id', $akun->id)->delete();
