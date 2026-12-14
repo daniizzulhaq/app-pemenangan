@@ -9,13 +9,24 @@
         @endcan
     </x-page-header>
 
-    <form method="GET" class="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+    @php($showKecamatan = $kecamatans->count() > 1)
+    <form method="GET" @class(['mb-4 grid gap-2', 'sm:grid-cols-[1fr_auto_auto_auto_auto]' => $showKecamatan, 'sm:grid-cols-[1fr_auto_auto_auto]' => ! $showKecamatan])>
         <div class="relative">
             <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama / no HP"
                    class="block min-h-12 w-full rounded-xl border-gray-300 pl-10 text-base shadow-sm focus:border-red-500 focus:ring-red-500">
         </div>
         <div class="grid grid-cols-2 gap-2 sm:contents">
+            @if ($showKecamatan)
+                <div class="col-span-2 sm:col-span-1">
+                <x-select name="kecamatan_id" aria-label="Kecamatan" onchange="this.form.submit()">
+                    <option value="">Semua kecamatan</option>
+                    @foreach ($kecamatans as $kec)
+                        <option value="{{ $kec->id }}" @selected((string) ($filters['kecamatan_id'] ?? '') === (string) $kec->id)>{{ $kec->nama }}</option>
+                    @endforeach
+                </x-select>
+                </div>
+            @endif
             <x-select name="role" aria-label="Jabatan" onchange="this.form.submit()">
                 <option value="">Semua koordinator</option>
                 @foreach ($roleOptions as $role)

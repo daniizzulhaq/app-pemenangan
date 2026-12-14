@@ -29,9 +29,11 @@ class AkunController extends Controller
 
         $actor = $request->user();
         $roleOptions = $this->roleOptions($actor);
+        $kecamatans = $this->wilayah->kecamatans($actor);
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:50'],
+            'kecamatan_id' => ['nullable', 'integer', Rule::in($kecamatans->pluck('id')->all())],
             'role' => ['nullable', Rule::in(array_map(fn (Role $r) => $r->value, $roleOptions))],
             'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
         ]);
@@ -43,6 +45,7 @@ class AkunController extends Controller
             ->whereKeyNot($actor->id)
             ->withRole($roles)
             ->search($filters['q'] ?? null)
+            ->when(isset($filters['kecamatan_id']), fn ($q) => $q->where('users.kecamatan_id', $filters['kecamatan_id']))
             ->when(isset($filters['status']), fn ($q) => $q->where('is_active', $filters['status'] === 'aktif'))
             ->with(['roles', 'kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'parent:id,name'])
             ->withCount('inputAnggotas')
@@ -50,7 +53,7 @@ class AkunController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('akun.index', compact('users', 'filters', 'roleOptions'));
+        return view('akun.index', compact('users', 'filters', 'roleOptions', 'kecamatans'));
     }
 
     public function create(Request $request): View
