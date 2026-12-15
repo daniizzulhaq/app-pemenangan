@@ -15,13 +15,11 @@ function dataAnggotaBertahap(array $extra = []): array
     return $extra + ['nik' => '3327010101900001', 'nama' => 'Pendukung Bertahap', 'alamat' => 'Alamat Pemalang'];
 }
 
-it('kolom wilayah pada form input dan filter mengikuti jenjang koordinator', function (string $actor, bool $desa, bool $rt) {
+it('kolom wilayah pada form input mengikuti jenjang koordinator', function (string $actor, bool $desa, bool $rt) {
     $this->actingAs($this->{$actor});
-    foreach (['anggota.create', 'anggota.index'] as $route) {
-        $response = $this->get(route($route))->assertOk()->assertSee('name="kecamatan_id"', false);
-        $desa ? $response->assertSee('name="desa_id"', false) : $response->assertDontSee('name="desa_id"', false);
-        $rt ? $response->assertSee('name="rt_id"', false) : $response->assertDontSee('name="rt_id"', false);
-    }
+    $response = $this->get(route('anggota.create'))->assertOk()->assertSee('name="kecamatan_id"', false);
+    $desa ? $response->assertSee('name="desa_id"', false) : $response->assertDontSee('name="desa_id"', false);
+    $rt ? $response->assertSee('name="rt_id"', false) : $response->assertDontSee('name="rt_id"', false);
 })->with([
     ['korkab', false, false],
     ['korcam', true, false],

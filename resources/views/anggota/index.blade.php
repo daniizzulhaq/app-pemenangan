@@ -1,6 +1,4 @@
 <x-app-layout title="Data Anggota">
-    @php $adaFilter = collect($filters)->except('q')->filter()->isNotEmpty(); @endphp
-
     <x-page-header title="Data Anggota" :subtitle="number_format($anggotas->total(), 0, ',', '.').' anggota'">
         <x-slot:actions>
             @if ($canExport)
@@ -17,24 +15,22 @@
         </x-slot:actions>
     </x-page-header>
 
-    <form method="GET" class="mb-4 space-y-3" x-data="{ filter: @js($adaFilter) }">
+    <form method="GET" action="{{ route('anggota.index') }}" class="mb-4 space-y-3">
         <div class="flex gap-2">
             <div class="relative flex-1">
                 <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama, NIK, atau no HP"
+                <label for="pencarian-anggota" class="sr-only">Cari nama, NIK, no HP, desa, atau kecamatan</label>
+                <input id="pencarian-anggota" type="search" name="q" maxlength="50" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama, NIK, HP, desa, kecamatan"
                        class="block min-h-12 w-full rounded-xl border-gray-300 pl-10 text-base shadow-sm focus:border-red-500 focus:ring-red-500">
             </div>
-            <button type="button" @click="filter = !filter" class="inline-flex min-h-12 items-center gap-1 rounded-xl bg-white px-3 text-sm font-semibold text-gray-700 ring-1 ring-gray-300"
-                    :class="filter && 'ring-red-400 text-red-700'">
-                Filter @if ($adaFilter)<span class="h-2 w-2 rounded-full bg-red-600"></span>@endif
-            </button>
-            <button class="min-h-12 rounded-xl bg-gray-900 px-4 text-sm font-semibold text-white">Cari</button>
+            <button type="submit" class="min-h-12 rounded-xl bg-gray-900 px-4 text-sm font-semibold text-white">Cari</button>
         </div>
-        <div x-show="filter" x-cloak class="rounded-2xl bg-white p-3 ring-1 ring-gray-200">
-            <x-wilayah-select :kecamatans="$kecamatans" :level="$wilayahLevel" :selected="$filters" compact />
+        <div class="rounded-2xl bg-white p-3 ring-1 ring-gray-200">
+            <p class="mb-3 text-sm font-semibold text-gray-900">Filter wilayah</p>
+            <x-wilayah-select :kecamatans="$kecamatans" :selected="$filters" compact show-labels />
             <div class="mt-3 flex justify-end gap-2">
                 <a href="{{ route('anggota.index') }}" class="min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100">Reset</a>
-                <button class="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white">Terapkan</button>
+                <button type="submit" class="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white">Terapkan Filter</button>
             </div>
         </div>
     </form>

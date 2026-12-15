@@ -74,7 +74,7 @@ class Anggota extends Model
         };
     }
 
-    /** Cari berdasarkan nama / NIK / no HP. */
+    /** Cari berdasarkan nama, NIK, no HP, desa, atau kecamatan. */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);
@@ -82,7 +82,9 @@ class Anggota extends Model
         return $query->when($term !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q
             ->where('anggotas.nama', 'like', "%{$term}%")
             ->orWhere('anggotas.nik', 'like', "{$term}%")
-            ->orWhere('anggotas.no_hp', 'like', "%{$term}%")));
+            ->orWhere('anggotas.no_hp', 'like', "%{$term}%")
+            ->orWhereHas('desa', fn (Builder $q) => $q->where('nama', 'like', "%{$term}%"))
+            ->orWhereHas('kecamatan', fn (Builder $q) => $q->where('nama', 'like', "%{$term}%"))));
     }
 
     /**

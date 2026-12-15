@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\Role;
 use App\Models\Anggota;
+use App\Models\C1Upload;
 use App\Models\User;
 
 /**
@@ -30,6 +31,10 @@ class Navigation
 
         if ($user->can('create', Anggota::class)) {
             $items[] = ['label' => 'Registrasi Anggota', 'route' => 'anggota.create', 'icon' => 'plus', 'active' => 'anggota.create', 'mobile' => true, 'primary' => true];
+        }
+
+        if ($user->can('viewAny', C1Upload::class)) {
+            $items[] = ['label' => 'Upload C1', 'route' => 'c1.index', 'icon' => 'upload', 'active' => 'c1.*', 'mobile' => false];
         }
 
         if ($user->can('viewAny', User::class)) {

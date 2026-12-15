@@ -33,7 +33,7 @@ Alpine.data('wilayahSelect', (config) => ({
         this.loadingDesa = true;
         this.desas = await this.fetchJson(`${config.urlDesa}?kecamatan_id=${this.kecamatan}`);
         this.loadingDesa = false;
-        if (this.desas.length === 1) keep = String(this.desas[0].id);
+        if (config.autoSelect !== false && this.desas.length === 1) keep = String(this.desas[0].id);
         await this.$nextTick();
         this.desa = keep;
     },
@@ -42,7 +42,7 @@ Alpine.data('wilayahSelect', (config) => ({
         this.loadingRt = true;
         this.rts = await this.fetchJson(`${config.urlRt}?desa_id=${this.desa}`);
         this.loadingRt = false;
-        if (this.rts.length === 1) keep = String(this.rts[0].id);
+        if (config.autoSelect !== false && this.rts.length === 1) keep = String(this.rts[0].id);
         await this.$nextTick();
         this.rt = keep;
     },

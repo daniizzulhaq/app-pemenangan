@@ -11,6 +11,7 @@ use App\Http\Controllers\AkunPasswordResetController;
 use App\Http\Controllers\AkunStatusController;
 use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\AnggotaExportController;
+use App\Http\Controllers\C1UploadController;
 use App\Http\Controllers\CredentialController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfilController;
@@ -37,6 +38,12 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::get('anggota/{anggota}/foto', [AnggotaController::class, 'foto'])->name('anggota.foto');
     Route::get('anggota/{anggota}/foto-ktp', [AnggotaController::class, 'fotoKtp'])->name('anggota.foto-ktp');
     Route::resource('anggota', AnggotaController::class)->parameters(['anggota' => 'anggota']);
+
+    // Foto C1 per desa dan RT/TPS (admin & kordes).
+    Route::get('c1', [C1UploadController::class, 'index'])->name('c1.index');
+    Route::get('c1/upload', [C1UploadController::class, 'create'])->name('c1.create');
+    Route::post('c1', [C1UploadController::class, 'store'])->name('c1.store');
+    Route::get('c1/{c1}/foto', [C1UploadController::class, 'foto'])->name('c1.foto');
 
     // Kelola akun
     Route::get('akun/{akun}/foto', [AkunFotoController::class, 'show'])->name('akun.foto');

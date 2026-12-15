@@ -86,7 +86,7 @@ enum Role: string
         };
     }
 
-    /** Batas pilihan wilayah pada input anggota dan filter milik role ini. */
+    /** Batas pilihan wilayah pada input anggota milik role ini. */
     public function anggotaInputLevel(): string
     {
         return match ($this) {
