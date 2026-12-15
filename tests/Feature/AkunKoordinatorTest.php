@@ -50,20 +50,59 @@ it('korkab tidak bisa membuat akun korkab lain', function () {
     ])->assertSessionHasErrors('role');
 });
 
-it('korcam dan kordes tidak bisa membuat akun, tapi tetap bisa membuka kelola akun', function () {
-    foreach ([$this->korcamA, $this->kordesA1] as $actor) {
-        $this->actingAs($actor)->get(route('akun.index'))->assertOk()->assertDontSee(route('akun.create'));
-        $this->get(route('akun.create'))->assertForbidden();
-        $this->post(route('akun.store'), [
-            'name' => 'X', 'no_hp' => '085711112222', 'role' => 'korte', 'rt_id' => $this->w['rtA1_2']->id,
-        ])->assertForbidden();
-    }
+it('korcam membuat kordes dan kordes membuat korte di wilayahnya', function (string $actor, Role $role, string $field, string $wilayah) {
+    $this->actingAs($this->{$actor})->get(route('akun.index'))->assertOk()->assertSee(route('akun.create'));
+    $this->get(route('akun.create'))->assertOk()
+        ->assertViewHas('roles', [$role])
+        ->assertSee('type="hidden" name="role" value="'.$role->value.'"', false)
+        ->assertSee($role->label());
+
+    $this->post(route('akun.store'), [
+        'name' => 'Koordinator Baru', 'no_hp' => '085711112222', 'role' => $role->value, $field => $this->w[$wilayah]->id,
+    ])->assertRedirect(route('kredensial'));
+
+    $user = User::with('roles')->where('username', '085711112222')->sole();
+    expect($user->roleEnum())->toBe($role)
+        ->and($user->parent_id)->toBe($this->{$actor}->id)
+        ->and($user->{$field})->toBe($this->w[$wilayah]->id)
+        ->and($user->kecamatan_id)->toBe($this->w['kecA']->id)
+        ->and($user->must_change_password)->toBeTrue()
+        ->and(Hash::check(session('credentials')['password'], $user->password))->toBeTrue();
+})->with([
+    ['korcamA', Role::Kordes, 'desa_id', 'desaA2'],
+    ['kordesA1', Role::Korte, 'rt_id', 'rtA1_2'],
+]);
+
+it('korcam dan kordes tidak bisa membuat jabatan selain jenjang yang diizinkan', function (string $actor, string $role) {
+    $this->actingAs($this->{$actor})->post(route('akun.store'), [
+        'name' => 'X', 'no_hp' => '085711112222', 'role' => $role,
+        'kecamatan_id' => $this->w['kecA']->id, 'desa_id' => $this->w['desaA1']->id, 'rt_id' => $this->w['rtA1_1']->id,
+    ])->assertSessionHasErrors('role');
 
     expect(User::where('username', '085711112222')->exists())->toBeFalse();
-});
+})->with([
+    ['korcamA', 'admin'], ['korcamA', 'korkab'], ['korcamA', 'korcam'], ['korcamA', 'korte'], ['korcamA', 'anggota'],
+    ['kordesA1', 'admin'], ['kordesA1', 'korkab'], ['kordesA1', 'korcam'], ['kordesA1', 'kordes'], ['kordesA1', 'anggota'],
+]);
+
+it('korcam dan kordes tidak bisa membuat akun di luar wilayahnya', function (string $actor, string $role, string $field, string $wilayah) {
+    $this->actingAs($this->{$actor})->post(route('akun.store'), [
+        'name' => 'X', 'no_hp' => '085711112222', 'role' => $role, $field => $this->w[$wilayah]->id,
+    ])->assertSessionHasErrors($field);
+
+    expect(User::where('username', '085711112222')->exists())->toBeFalse();
+})->with([
+    ['korcamA', 'kordes', 'desa_id', 'desaB1'],
+    ['kordesA1', 'korte', 'rt_id', 'rtA2_1'],
+    ['kordesA1', 'korte', 'rt_id', 'rtB1_1'],
+]);
 
 it('korte dan anggota tidak bisa membuka kelola akun', function (Role $role) {
     $this->actingAs(akun($role, $this->w['rtA1_1']))->get(route('akun.index'))->assertForbidden();
+    $this->get(route('akun.create'))->assertForbidden();
+    $this->post(route('akun.store'), [
+        'name' => 'X', 'no_hp' => '085711112222', 'role' => 'korte', 'rt_id' => $this->w['rtA1_1']->id,
+    ])->assertForbidden();
 })->with([Role::Korte, Role::Anggota]);
 
 it('menolak no HP yang sudah terdaftar dan menyebut pemiliknya', function () {
@@ -114,11 +153,19 @@ it('migrasi membebaskan username akun yang sudah terhapus sebelumnya', function 
     expect(User::withTrashed()->find($lama->id)->username)->toBe('hapus-'.$lama->id);
 });
 
-it('admin bisa membuat semua jenis koordinator', function () {
+it('admin bisa membuat semua jenis koordinator', function (string $role, ?string $field, ?string $wilayah) {
     $this->actingAs($this->admin)->post(route('akun.store'), [
-        'name' => 'Korte Admin', 'no_hp' => '085711113333', 'role' => 'korte', 'rt_id' => $this->w['rtB1_1']->id,
+        'name' => 'Koordinator Admin', 'no_hp' => '085711113333', 'role' => $role,
+        ...($field ? [$field => $this->w[$wilayah]->id] : []),
     ])->assertRedirect(route('kredensial'));
-});
+
+    expect(User::where('username', '085711113333')->sole()->roleEnum()->value)->toBe($role);
+})->with([
+    ['korkab', null, null],
+    ['korcam', 'kecamatan_id', 'kecB'],
+    ['kordes', 'desa_id', 'desaB1'],
+    ['korte', 'rt_id', 'rtB1_1'],
+]);
 
 it('koordinator bisa menonaktifkan akun di bawahnya', function () {
     $korte = akun(Role::Korte, $this->w['rtA1_1']);

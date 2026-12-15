@@ -19,7 +19,7 @@ class UserPolicy
         return (bool) $actor->roleEnum()?->managesKoordinator();
     }
 
-    /** Pembuatan akun koordinator hanya oleh admin dan korkab. */
+    /** Pembuatan akun mengikuti jenjang koordinator. */
     public function create(User $actor): bool
     {
         return (bool) $actor->roleEnum()?->creatableRoles();

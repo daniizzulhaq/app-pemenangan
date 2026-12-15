@@ -55,8 +55,8 @@ enum Role: string
 
     /**
      * Role akun koordinator yang bisa dibuat oleh role ini.
-     * Pembuatan akun dipusatkan: admin membuat semua koordinator,
-     * korkab membuat korcam, kordes, dan korte. Role lain tidak bisa membuat akun.
+     * Admin dan Korkab dapat membuat semua koordinator di bawahnya.
+     * Korcam membuat Kordes, lalu Kordes membuat Korte di wilayahnya.
      *
      * @return list<self>
      */
@@ -65,6 +65,8 @@ enum Role: string
         return match ($this) {
             self::Admin => self::koordinator(),
             self::Korkab => [self::Korcam, self::Kordes, self::Korte],
+            self::Korcam => [self::Kordes],
+            self::Kordes => [self::Korte],
             default => [],
         };
     }
