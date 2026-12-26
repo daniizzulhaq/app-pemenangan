@@ -63,6 +63,27 @@ class WilayahScope
         return $this->isGlobal($user) || $user->kecamatan_id === $kecamatanId;
     }
 
+    /** Nomor TPS master dan isian anggota yang berada dalam cakupan akun dan filter wilayah. */
+    public function tpsNumbers(User $user, array $filters = []): Collection
+    {
+        unset($filters['no_tps']);
+        $global = $this->isGlobal($user);
+        $rts = Rt::query()
+            ->whereHas('desa', fn ($q) => $q
+                ->when(! $global, fn ($q) => $q->where('kecamatan_id', $user->kecamatan_id))
+                ->when($filters['kecamatan_id'] ?? null, fn ($q, $id) => $q->where('kecamatan_id', $id)))
+            ->when(! $global && $user->desa_id, fn ($q) => $q->where('desa_id', $user->desa_id))
+            ->when(! $global && $user->rt_id, fn ($q) => $q->whereKey($user->rt_id))
+            ->when($filters['desa_id'] ?? null, fn ($q, $id) => $q->where('desa_id', $id))
+            ->when($filters['rt_id'] ?? null, fn ($q, $id) => $q->whereKey($id))
+            ->whereNotNull('no_tps')->distinct()->pluck('no_tps');
+
+        $manual = Anggota::query()->visibleTo($user)->filterWilayah($filters)
+            ->whereNotNull('no_tps')->distinct()->pluck('no_tps');
+
+        return $rts->merge($manual)->uniqueStrict()->sort(SORT_NATURAL)->values();
+    }
+
     public function allowsDesa(User $user, int $desaId): bool
     {
         if ($this->isGlobal($user)) {

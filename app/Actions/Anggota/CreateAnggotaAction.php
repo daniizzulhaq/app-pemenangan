@@ -67,6 +67,7 @@ class CreateAnggotaAction
                     'alamat' => $data['alamat'],
                     'no_rt' => $data['no_rt'] ?? null,
                     'no_rw' => $data['no_rw'] ?? null,
+                    'no_tps' => $data['no_tps'] ?? null,
                     'no_hp' => $data['no_hp'] ?? null,
                     'bank_ewallet' => $data['bank_ewallet'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,

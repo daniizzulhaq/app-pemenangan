@@ -33,7 +33,7 @@ class AnggotaController extends Controller
             ->visibleTo($user)
             ->filterWilayah($filters)
             ->search($filters['q'] ?? null)
-            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'inputBy:id,name'])
+            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama,no_tps', 'inputBy:id,name'])
             ->latest('anggotas.id')
             ->paginate(20)
             ->withQueryString();
@@ -42,6 +42,7 @@ class AnggotaController extends Controller
             'anggotas' => $anggotas,
             'filters' => $filters,
             'kecamatans' => $this->wilayah->kecamatans($user),
+            'tpsOptions' => $this->wilayah->tpsNumbers($user, $filters),
             'canExport' => $user->can('export', Anggota::class),
         ]);
     }
@@ -76,7 +77,7 @@ class AnggotaController extends Controller
     {
         $this->authorize('view', $anggota);
 
-        $anggota->load(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'inputBy:id,name,no_hp', 'user:id,username,is_active,last_login_at,must_change_password']);
+        $anggota->load(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama,no_tps', 'inputBy:id,name,no_hp', 'user:id,username,is_active,last_login_at,must_change_password']);
 
         return view('anggota.show', ['anggota' => $anggota]);
     }
@@ -134,6 +135,7 @@ class AnggotaController extends Controller
             'kecamatan_id' => ['nullable', 'integer'],
             'desa_id' => ['nullable', 'integer'],
             'rt_id' => ['nullable', 'integer'],
+            'no_tps' => ['nullable', 'string', 'regex:/^[0-9]{1,3}$/'],
         ]);
     }
 

@@ -11,7 +11,7 @@ class Rt extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['desa_id', 'nama'];
+    protected $fillable = ['desa_id', 'nama', 'no_tps'];
 
     public function desa(): BelongsTo
     {

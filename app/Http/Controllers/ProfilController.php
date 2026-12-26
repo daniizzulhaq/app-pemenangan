@@ -18,7 +18,7 @@ class ProfilController extends Controller
         $user = $request->user();
 
         $anggota = $user->anggota()
-            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'inputBy:id,name,no_hp,deleted_at'])
+            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama,no_tps', 'inputBy:id,name,no_hp,deleted_at'])
             ->first();
 
         abort_unless($anggota, 404, 'Data anggota tidak ditemukan.');

@@ -6,14 +6,15 @@ use App\Models\Desa;
 use App\Models\Kecamatan;
 use App\Models\Rt;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 /**
- * Import wilayah dari Excel dengan kolom: kecamatan | desa | rt
- * Kolom desa & rt boleh kosong. Data yang sudah ada tidak diduplikasi.
+ * Import wilayah: KECAMATAN | DESA | RT/RW | TPS; format rt/rt_tps lama tetap diterima.
+ * Data yang sudah ada tidak diduplikasi atau dipisah otomatis.
  */
 class WilayahImport implements SkipsEmptyRows, ToCollection, WithChunkReading, WithHeadingRow
 {
@@ -31,7 +32,13 @@ class WilayahImport implements SkipsEmptyRows, ToCollection, WithChunkReading, W
         foreach ($rows as $row) {
             $kecamatan = $this->clean($row['kecamatan'] ?? null);
             $desa = $this->clean($row['desa'] ?? null);
-            $rt = $this->clean($row['rt'] ?? $row['rt_tps'] ?? $row['tps'] ?? null);
+            $rt = $this->clean($row['rtrw'] ?? $row['rt_rw'] ?? $row['rt'] ?? $row['rt_tps'] ?? null);
+            $hasRtColumn = collect(['rtrw', 'rt_rw', 'rt', 'rt_tps'])->contains(fn ($key) => $row->has($key));
+            $tps = $hasRtColumn ? $this->clean($row['tps'] ?? null) : null;
+            if (! $hasRtColumn) {
+                // File lama yang hanya memiliki kolom TPS sebagai nama wilayah.
+                $rt = $this->clean($row['tps'] ?? null);
+            }
 
             if (! $kecamatan) {
                 $this->created['dilewati']++;
@@ -48,8 +55,14 @@ class WilayahImport implements SkipsEmptyRows, ToCollection, WithChunkReading, W
             $desaId = $this->desaId($kecamatanId, $desa);
 
             if ($rt) {
+                if ($tps !== null && ! preg_match('/^[0-9]{1,3}$/', $tps)) {
+                    throw ValidationException::withMessages(['file' => "TPS untuk {$desa} / {$rt} harus berisi 1-3 digit angka."]);
+                }
                 $model = Rt::firstOrCreate(['desa_id' => $desaId, 'nama' => $rt]);
                 $this->created['rt'] += (int) $model->wasRecentlyCreated;
+                if ($tps !== null && $model->no_tps !== $tps) {
+                    $model->update(['no_tps' => $tps]);
+                }
             }
         }
     }

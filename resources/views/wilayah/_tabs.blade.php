@@ -2,7 +2,7 @@
     $tabs = [
         ['Kecamatan', 'admin.wilayah.kecamatan.index'],
         ['Desa/Kelurahan', 'admin.wilayah.desa.index'],
-        ['RT / TPS', 'admin.wilayah.rt.index'],
+        ['RT/RW dan TPS', 'admin.wilayah.rt.index'],
         ['Import Excel', 'admin.wilayah.import'],
     ];
 @endphp

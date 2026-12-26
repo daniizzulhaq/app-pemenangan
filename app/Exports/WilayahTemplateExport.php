@@ -13,15 +13,15 @@ class WilayahTemplateExport implements FromArray, ShouldAutoSize, WithHeadings
 
     public function headings(): array
     {
-        return ['kecamatan', 'desa', 'rt'];
+        return ['KECAMATAN', 'DESA', 'RT/RW', 'TPS'];
     }
 
     public function array(): array
     {
         return [
-            ['Pemalang', 'Contoh Desa A', 'RT 01 / RW 01'],
-            ['Pemalang', 'Contoh Desa A', 'TPS 05'],
-            ['Taman', 'Contoh Desa B', 'RT 02 / RW 03'],
+            ['Pemalang', 'Contoh Desa A', '01/01', '1'],
+            ['Pemalang', 'Contoh Desa A', '01/02', '2'],
+            ['Taman', 'Contoh Desa B', '02/03', '3'],
         ];
     }
 }

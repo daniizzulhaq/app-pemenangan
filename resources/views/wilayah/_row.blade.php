@@ -4,8 +4,18 @@
 --}}
 <div class="flex items-center gap-3 border-b border-gray-100 px-4 py-3 last:border-0 sm:px-5" x-data="{ edit: false }">
     <div class="min-w-0 flex-1" x-show="!edit">
-        <p class="font-semibold">{{ $nama }}</p>
-        <p class="text-xs text-gray-500">{{ $info }}</p>
+        <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <p class="font-semibold">{{ $nama }}</p>
+                <p class="text-xs text-gray-500">{{ $info }}</p>
+            </div>
+            @if ($tpsField ?? false)
+                <div class="w-20 shrink-0 text-sm">
+                    <p class="text-xs font-semibold text-gray-500">TPS</p>
+                    <p>{{ $tpsValue ?? 'Belum diisi' }}</p>
+                </div>
+            @endif
+        </div>
     </div>
     <form x-show="edit" x-cloak method="POST" action="{{ $updateUrl }}" class="flex flex-1 flex-wrap gap-2">
         @csrf
@@ -14,6 +24,9 @@
             <input type="hidden" name="{{ $hName }}" value="{{ $hValue }}">
         @endforeach
         <input name="nama" value="{{ $nama }}" required aria-label="Nama" class="min-h-10 min-w-0 flex-1 rounded-lg border-gray-300 text-sm focus:border-red-500 focus:ring-red-500">
+        @if ($tpsField ?? false)
+            <input name="no_tps" value="{{ $tpsValue }}" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="TPS" aria-label="TPS" class="min-h-10 w-24 rounded-lg border-gray-300 text-sm focus:border-red-500 focus:ring-red-500">
+        @endif
         <button class="min-h-10 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white">Simpan</button>
         <button type="button" @click="edit = false" class="min-h-10 rounded-lg px-3 text-sm text-gray-600 ring-1 ring-gray-300">Batal</button>
     </form>

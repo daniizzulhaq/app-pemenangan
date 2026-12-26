@@ -19,7 +19,8 @@ class AnggotaExportController extends Controller
             'kecamatan_id' => ['nullable', 'integer'],
             'desa_id' => ['nullable', 'integer'],
             'rt_id' => ['nullable', 'integer'],
-        ]));
+            'no_tps' => ['nullable', 'string', 'regex:/^[0-9]{1,3}$/'],
+        ]), fn ($value) => $value !== null && $value !== '');
 
         $logger->log(ActivityLogger::EXPORT, 'Export data anggota ke Excel', properties: ['filter' => $filters]);
 

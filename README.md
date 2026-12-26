@@ -16,6 +16,10 @@ php artisan serve
 
 Tes: `php artisan test`
 
+Nomor TPS anggota tersedia sebagai kolom terpisah yang opsional (1-3 digit angka), pada formulir tambah/ubah, daftar, detail, profil, dan export Excel. Filter TPS di daftar anggota mengikuti cakupan wilayah akun dan diterapkan juga pada export. Nomor disimpan sebagai teks agar nol di depan tetap utuh. Saat memperbarui hosting, unggah file aplikasi beserta `public/build` terbaru, lalu jalankan `php artisan migrate --force` dan `php artisan view:clear`. Migrasi hanya menambah kolom `no_tps` yang kosong untuk data lama; isian RT/RW dan pilihan RT/TPS lama tetap utuh, tanpa pemisahan otomatis.
+
+Master Wilayah juga memiliki kolom TPS terpisah pada tambah/ubah RT/RW dan filter TPS. Import menerima format **KECAMATAN | DESA | RT/RW | TPS**, misalnya **BELIK | BULAKAN | 01/01 | 1**. Nama RT/RW tetap disimpan persis sebagai teks. Import ulang RT/RW dengan nama dan desa yang sama memperbarui TPS bila terisi; kolom TPS kosong mempertahankan nilai lama. Format lama (`rt`, `rt_tps`, atau hanya `tps` sebagai nama wilayah) tetap didukung. Import tidak menebak pasangan data RT/TPS lama dengan RT/RW baru. TPS anggota mengikuti Master Wilayah ketika isian TPS anggota kosong; isian khusus anggota akan diutamakan pada tampilan, filter, dan export.
+
 ## Akun contoh (seeder)
 
 Password semua akun: `password`

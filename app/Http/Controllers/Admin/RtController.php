@@ -22,6 +22,7 @@ class RtController extends Controller
             'kecamatan_id' => ['nullable', 'integer'],
             'desa_id' => ['nullable', 'integer'],
             'q' => ['nullable', 'string', 'max:50'],
+            'no_tps' => ['nullable', 'string', 'regex:/^[0-9]{1,3}$/'],
         ]);
 
         $rts = Rt::query()
@@ -31,6 +32,7 @@ class RtController extends Controller
             ->when(! ($filters['desa_id'] ?? null) && ($filters['kecamatan_id'] ?? null),
                 fn ($q) => $q->whereHas('desa', fn ($q) => $q->where('kecamatan_id', $filters['kecamatan_id'])))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where('nama', 'like', "%{$term}%"))
+            ->when(isset($filters['no_tps']) && $filters['no_tps'] !== '', fn ($q) => $q->where('no_tps', $filters['no_tps']))
             ->orderBy('desa_id')
             ->orderBy('nama')
             ->paginate(25)

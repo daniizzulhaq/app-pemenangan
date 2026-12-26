@@ -7,6 +7,7 @@ use App\Exports\WilayahTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Wilayah\ImportWilayahRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -21,10 +22,12 @@ class WilayahImportController extends Controller
     {
         try {
             $hasil = $action->execute($request->file('file'));
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', 'File gagal dibaca. Pastikan format sesuai template (kolom: kecamatan, desa, rt).');
+            return back()->with('error', 'File gagal dibaca. Pastikan format sesuai template (kolom: KECAMATAN, DESA, RT/RW, TPS).');
         }
 
         return redirect()->route('admin.wilayah.import')->with('success', sprintf(

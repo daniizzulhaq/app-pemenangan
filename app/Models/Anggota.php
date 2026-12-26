@@ -15,7 +15,7 @@ class Anggota extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'nik', 'nama', 'alamat', 'no_rt', 'no_rw', 'no_hp', 'bank_ewallet', 'no_rekening', 'foto_path', 'foto_ktp_path', 'tanggal_lahir',
+        'user_id', 'nik', 'nama', 'alamat', 'no_rt', 'no_rw', 'no_tps', 'no_hp', 'bank_ewallet', 'no_rekening', 'foto_path', 'foto_ktp_path', 'tanggal_lahir',
         'kecamatan_id', 'desa_id', 'rt_id', 'input_by',
     ];
 
@@ -88,7 +88,7 @@ class Anggota extends Model
     }
 
     /**
-     * Filter wilayah: ['kecamatan_id' => .., 'desa_id' => .., 'rt_id' => ..].
+     * Filter wilayah: ['kecamatan_id' => .., 'desa_id' => .., 'rt_id' => .., 'no_tps' => ..].
      *
      * @param  array<string, mixed>  $filters
      */
@@ -98,7 +98,11 @@ class Anggota extends Model
             $query->when($filters[$column] ?? null, fn (Builder $q, $id) => $q->where("anggotas.{$column}", $id));
         }
 
-        return $query;
+        return $query->when(isset($filters['no_tps']) && $filters['no_tps'] !== '',
+            fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                ->where('anggotas.no_tps', $filters['no_tps'])
+                ->orWhere(fn (Builder $q) => $q->whereNull('anggotas.no_tps')
+                    ->whereHas('rt', fn (Builder $q) => $q->where('no_tps', $filters['no_tps'])))));
     }
 
     public function scopeInputToday(Builder $query): Builder
@@ -114,6 +118,12 @@ class Anggota extends Model
     // ---------------------------------------------------------------
     // Accessor
     // ---------------------------------------------------------------
+
+    /** TPS khusus anggota, atau TPS dari master RT/RW jika belum diisi. */
+    protected function tps(): Attribute
+    {
+        return Attribute::get(fn () => $this->no_tps ?? $this->rt?->no_tps);
+    }
 
     /** NIK tersensor untuk tabel daftar: 3315xxxxxxxx0012. */
     protected function nikMasked(): Attribute

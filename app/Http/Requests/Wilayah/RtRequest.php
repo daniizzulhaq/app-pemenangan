@@ -16,6 +16,7 @@ class RtRequest extends FormRequest
     {
         return [
             'desa_id' => ['required', 'integer', 'exists:desas,id'],
+            'no_tps' => ['nullable', 'string', 'regex:/^[0-9]{1,3}$/'],
             'nama' => [
                 'required', 'string', 'max:100',
                 Rule::unique('rts', 'nama')
@@ -27,6 +28,6 @@ class RtRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['desa_id' => 'desa', 'nama' => 'nama RT/TPS'];
+        return ['desa_id' => 'desa', 'nama' => 'nama RT/RW', 'no_tps' => 'TPS'];
     }
 }

@@ -28,6 +28,7 @@
                 <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase text-gray-500">Alamat</dt><dd class="mt-1">{{ $anggota->alamat }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">RT</dt><dd class="mt-1">{{ $anggota->no_rt ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">RW</dt><dd class="mt-1">{{ $anggota->no_rw ?? '-' }}</dd></div>
+                <div><dt class="text-xs font-semibold uppercase text-gray-500">TPS</dt><dd class="mt-1">{{ $anggota->tps ?? '-' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Kecamatan</dt><dd class="mt-1">{{ $anggota->kecamatan?->nama }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">Desa</dt><dd class="mt-1">{{ $anggota->desa?->nama ?? 'Belum ditentukan' }}</dd></div>
                 <div><dt class="text-xs font-semibold uppercase text-gray-500">RT / TPS</dt><dd class="mt-1">{{ $anggota->rt?->nama ?? 'Belum ditentukan' }}</dd></div>

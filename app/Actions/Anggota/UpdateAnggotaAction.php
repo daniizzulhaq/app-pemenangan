@@ -46,6 +46,7 @@ class UpdateAnggotaAction
                     'alamat' => $data['alamat'],
                     'no_rt' => array_key_exists('no_rt', $data) ? $data['no_rt'] : $anggota->no_rt,
                     'no_rw' => array_key_exists('no_rw', $data) ? $data['no_rw'] : $anggota->no_rw,
+                    'no_tps' => array_key_exists('no_tps', $data) ? $data['no_tps'] : $anggota->no_tps,
                     'no_hp' => $data['no_hp'] ?? null,
                     'bank_ewallet' => $data['bank_ewallet'] ?? null,
                     'no_rekening' => $data['no_rekening'] ?? null,

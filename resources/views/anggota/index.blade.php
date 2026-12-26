@@ -28,6 +28,17 @@
         <div class="rounded-2xl bg-white p-3 ring-1 ring-gray-200">
             <p class="mb-3 text-sm font-semibold text-gray-900">Filter wilayah</p>
             <x-wilayah-select :kecamatans="$kecamatans" :selected="$filters" compact show-labels />
+            <div class="mt-3 sm:max-w-xs">
+                <x-select name="no_tps" label="TPS">
+                    <option value="">Semua TPS</option>
+                    @if (isset($filters['no_tps']) && $filters['no_tps'] !== '' && ! $tpsOptions->containsStrict($filters['no_tps']))
+                        <option value="{{ $filters['no_tps'] }}" selected>TPS {{ $filters['no_tps'] }}</option>
+                    @endif
+                    @foreach ($tpsOptions as $tps)
+                        <option value="{{ $tps }}" @selected(($filters['no_tps'] ?? '') === $tps)>TPS {{ $tps }}</option>
+                    @endforeach
+                </x-select>
+            </div>
             <div class="mt-3 flex justify-end gap-2">
                 <a href="{{ route('anggota.index') }}" class="min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100">Reset</a>
                 <button type="submit" class="min-h-11 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white">Terapkan Filter</button>
@@ -64,6 +75,7 @@
                         <x-icon name="chevron-right" class="mt-1 h-5 w-5 shrink-0 text-gray-300" />
                     </div>
                     <p class="mt-2 text-xs text-gray-500">{{ $a->wilayahLabel() }} · oleh {{ $a->inputBy?->name }}</p>
+                    <p class="mt-1 text-xs text-gray-500">TPS: {{ $a->tps ?? '-' }}</p>
                 </a>
             @endforeach
         </div>
@@ -78,6 +90,7 @@
                             <th class="px-4 py-3">NIK</th>
                             <th class="px-4 py-3">No HP</th>
                             <th class="px-4 py-3">Wilayah</th>
+                            <th class="px-4 py-3">TPS</th>
                             <th class="px-4 py-3">Penginput</th>
                             <th class="px-4 py-3 text-right">Aksi</th>
                         </tr>
@@ -98,6 +111,7 @@
                                 <td class="px-4 py-3 text-gray-600">
                                     {{ $a->wilayahLabel() }}
                                 </td>
+                                <td class="px-4 py-3 text-gray-600">{{ $a->tps ?? '-' }}</td>
                                 <td class="px-4 py-3 text-gray-600">{{ $a->inputBy?->name }}<br><span class="text-xs text-gray-400">{{ $a->created_at->translatedFormat('d M Y') }}</span></td>
                                 <td class="px-4 py-3">
                                     <div class="flex justify-end gap-1">

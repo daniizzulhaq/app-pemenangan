@@ -38,13 +38,13 @@ class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSi
             ->visibleTo($this->user)
             ->filterWilayah($this->filters)
             ->search($this->filters['q'] ?? null)
-            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama', 'inputBy:id,name'])
+            ->with(['kecamatan:id,nama', 'desa:id,nama', 'rt:id,nama,no_tps', 'inputBy:id,name'])
             ->orderBy('anggotas.id');
     }
 
     public function headings(): array
     {
-        return ['No', 'NIK', 'Nama', 'Tanggal Lahir', 'Alamat', 'No HP', 'Bank / E-Wallet', 'No Rekening', 'Kecamatan', 'Desa', 'RT/TPS', 'Diinput Oleh', 'Tanggal Input', 'RT', 'RW'];
+        return ['No', 'NIK', 'Nama', 'Tanggal Lahir', 'Alamat', 'No HP', 'Bank / E-Wallet', 'No Rekening', 'Kecamatan', 'Desa', 'RT/TPS', 'Diinput Oleh', 'Tanggal Input', 'RT', 'RW', 'TPS'];
     }
 
     /** @param Anggota $row */
@@ -66,6 +66,7 @@ class AnggotaExport extends StringValueBinder implements FromQuery, ShouldAutoSi
             $row->created_at?->format('d-m-Y H:i'),
             $row->no_rt,
             $row->no_rw,
+            $row->tps,
         ];
     }
 
