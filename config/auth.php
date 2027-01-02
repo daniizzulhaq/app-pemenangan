@@ -38,6 +38,10 @@ return [
     */
 
     'guards' => [
+        'mobile' => [
+            'driver' => 'mobile-token',
+            'provider' => 'users',
+        ],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',

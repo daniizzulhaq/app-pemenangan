@@ -16,6 +16,9 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
+    // Semua role tetap memakai permission guard web, termasuk saat login API.
+    protected $guard_name = 'web';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 

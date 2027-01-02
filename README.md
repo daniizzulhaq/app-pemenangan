@@ -1,5 +1,9 @@
 # Koncone Dede — Pendataan Tim Pemenangan
 
+## Aplikasi mobile Flutter
+
+Source mobile berada di [`../app-pemenangan-mobile`](../app-pemenangan-mobile/README.md). API bersama tersedia di `/api/v1`, memakai akun, actions, policy, cakupan wilayah, database, dan foto privat yang sama dengan web. Saat memperbarui hosting, sertakan perubahan backend dan jalankan `php artisan migrate --force` serta `php artisan optimize:clear`. Migrasi baru hanya menambahkan tabel `mobile_tokens`; tidak perlu membuat database mobile terpisah. Panduan koneksi HP dan build APK ada di README mobile.
+
 Aplikasi pendataan pendukung berjenjang tingkat kabupaten (Kabupaten > Kecamatan > Desa > RT/TPS).
 Laravel 12 · Blade + Tailwind · spatie/laravel-permission · maatwebsite/excel · Pest.
 
